@@ -101,6 +101,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .lang li button:hover,.lang li button[aria-checked=true]{background:var(--line);filter:none}
 .legal{max-width:520px;margin:10px auto 0;font-size:12px;line-height:1.5;color:var(--dim)}
 .legal a{color:var(--mute)}
+.legal .lg2{display:block;margin-top:12px}
 #contact{width:min(460px,calc(100vw - 32px));padding:30px 26px 24px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.6)}
 #contact::backdrop{background:rgba(6,5,4,.72);backdrop-filter:blur(3px)}
 #contact h2{margin:0 0 18px;font:italic 500 32px/1.1 "Cormorant Garamond",serif;text-align:center}
@@ -181,7 +182,7 @@ const LANGS = {
   ph:"Which song is it?", guess_aria:"Your guess", guess:"Guess", skip:"Skip", skip1:"Skip (+1s)", skipped:"Skipped",
   pick_list:"Pick a song from the list.", already:"You already guessed that one.", hard_locked:"Hard can only be turned off on the next song.",
   made:h=>`made with ${h} by ${VIVI}`,
-  legal:(l,c)=>`Made by fans, for fans. A non-profit project with no connection to Selena Gomez, her labels or Disney. All songs, lyrics and recordings belong to their artists, songwriters and rights holders. Nothing is hosted here: lyrics come from ${l("LRCLIB")} and audio from YouTube and iTunes. Own some of this content and want it removed? ${c("Get in touch")}.`
+  legal:(l,c)=>`Made by fans, for fans. A non-profit project with no connection to Selena Gomez, her labels or Disney. All songs, lyrics and recordings belong to their artists, songwriters and rights holders. <span class="lg2">Own some of this content and want it removed? ${c("Get in touch")}.</span>`
  },
  es:{name:"Español",
   m_lyrics:"Letra", m_listen:"Escuchar", m_aria:"Modo", loading:"Cargando…",
@@ -201,7 +202,7 @@ const LANGS = {
   ph:"¿Qué canción es?", guess_aria:"Tu respuesta", guess:"Adivinar", skip:"Saltar", skip1:"Saltar (+1s)", skipped:"Saltada",
   pick_list:"Elige una canción de la lista.", already:"Ya probaste esa.", hard_locked:"El modo difícil solo se puede quitar en la siguiente canción.",
   made:h=>`hecho con ${h} por ${VIVI}`,
-  legal:(l,c)=>`Hecho por fans, para fans. Proyecto sin fines de lucro y sin relación con Selena Gomez, sus discográficas ni Disney. Todas las canciones, letras y grabaciones pertenecen a sus artistas, compositores y titulares de derechos. Aquí no se aloja nada: las letras vienen de ${l("LRCLIB")} y el audio de YouTube y iTunes. ¿Tienes derechos sobre algún contenido y quieres que lo quitemos? ${c("Escríbenos")}.`
+  legal:(l,c)=>`Hecho por fans, para fans. Proyecto sin fines de lucro y sin relación con Selena Gomez, sus discográficas ni Disney. Todas las canciones, letras y grabaciones pertenecen a sus artistas, compositores y titulares de derechos. <span class="lg2">¿Tienes derechos sobre algún contenido y quieres que lo quitemos? ${c("Escríbenos")}.</span>`
  },
  pt:{name:"Português",
   m_lyrics:"Letra", m_listen:"Ouvir", m_aria:"Modo", loading:"Carregando…",
@@ -221,7 +222,7 @@ const LANGS = {
   ph:"Qual é a música?", guess_aria:"Seu palpite", guess:"Chutar", skip:"Pular", skip1:"Pular (+1s)", skipped:"Pulou",
   pick_list:"Escolhe uma música da lista.", already:"Você já chutou essa.", hard_locked:"O Hard só pode ser desligado na próxima música.",
   made:h=>`feito com ${h} por ${VIVI}`,
-  legal:(l,c)=>`Feito por fãs, para fãs. Projeto sem fins lucrativos e sem ligação com Selena Gomez, suas gravadoras ou a Disney. Todas as músicas, letras e gravações pertencem aos seus artistas, compositores e detentores de direitos. Nada é hospedado aqui: as letras vêm do ${l("LRCLIB")} e o áudio, do YouTube e do iTunes. É dono de algum conteúdo e quer que ele seja removido? ${c("Fale com a gente")}.`
+  legal:(l,c)=>`Feito por fãs, para fãs. Projeto sem fins lucrativos e sem ligação com Selena Gomez, suas gravadoras ou a Disney. Todas as músicas, letras e gravações pertencem aos seus artistas, compositores e detentores de direitos. <span class="lg2">É dono de algum conteúdo e quer que ele seja removido? ${c("Fale com a gente")}.</span>`
  }
 };
 const FLAGS = {
