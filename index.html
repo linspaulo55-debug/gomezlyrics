@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0c0a09">
 <meta name="claude:search" content="Jogo de adivinhar músicas da Selena Gomez pela letra ou ouvindo trechos curtos, estilo Heardle: a cada erro aparece mais um verso ou mais um segundo de áudio, com modo hard. Visual escuro com uma fechadura dourada, em inglês, espanhol ou português.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Figtree:wght@400;600&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0c0a09;--card:#17120f;--ink:#f3e9dc;--mute:#a8988a;--dim:#5e5249;--acc:#d2232f;--glow:#e7b07e;--ok:#e7b07e;--line:#2c241f}
 *{box-sizing:border-box;min-width:0}
@@ -170,17 +170,15 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .vbar .lnk:hover{color:var(--ink)}
 .card.au .vbar,.card.ly .vbar{margin:0 2px}
 .sheet{position:relative;margin:24px 4px 24px;padding:30px 26px 22px;border-radius:3px;color:#2b1f18;transform:rotate(-.35deg);
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),linear-gradient(180deg,#f6efe4,#efe5d5);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.34 0 0 0 0 0.24 0 0 0 0.13 0'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.35' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),radial-gradient(120% 90% at 50% 40%,transparent 60%,rgba(150,115,70,.13)),linear-gradient(180deg,#fdfaf3,#f7f1e4);
   box-shadow:inset 0 0 0 1px rgba(120,90,60,.12),0 2px 3px rgba(0,0,0,.35),0 14px 28px rgba(0,0,0,.45)}
 .clipb{position:absolute;top:-15px;left:50%;width:96px;height:28px;margin-left:-48px;border-radius:7px 7px 4px 4px;background:linear-gradient(180deg,#f0d49c,#c99c57 45%,#8f6630);box-shadow:inset 0 1px 0 rgba(255,250,235,.6),0 3px 6px rgba(0,0,0,.45)}
 .clipb::after{content:"";position:absolute;left:50%;top:6px;width:30px;height:8px;margin-left:-15px;border-radius:4px;background:rgba(70,45,20,.55);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
-.staff{position:relative;height:29px;margin:4px 0 18px;background:repeating-linear-gradient(180deg,rgba(70,48,34,.4) 0 1px,transparent 1px 7px)}
-.staff span{position:absolute;font:22px/1 "Segoe UI Symbol","Noto Music","Apple Symbols",serif;color:rgba(55,36,25,.78)}
-.card.ly .lines{margin:0;color:#2b1f18}
+.card.ly .lines{margin:0;color:#2a2233;font:500 30px/1.25 Caveat,"Segoe Print","Bradley Hand",cursive}
 .card.ly .lines li{padding:10px 4px 6px;border-bottom:1px solid rgba(90,62,44,.2)}
 .card.ly .lines li.hid{padding:20px 0}
 .card.ly .lines li.hid::before{display:none}
-@media(max-width:480px){.card.ly{padding:16px 14px 16px}.sheet{margin:22px 2px 20px;padding:26px 16px 18px}}
+@media(max-width:480px){.card.ly .lines{font-size:26px}.card.ly{padding:16px 14px 16px}.sheet{margin:22px 2px 20px;padding:26px 16px 18px}}
 
 .cbar{position:relative;width:100%;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .cbar .un{position:absolute;inset:0 auto 0 0;background:rgba(231,176,126,.28)}
@@ -225,7 +223,7 @@ const LANGS = {
   song_name:"Song title", paste:"Paste the lyrics here", play_this:"Play with these",
   can_listen:n=>`You can listen to <b>${n}</b>`, mid_note:"Couldn't play this one from YouTube, so the clip is from the middle of the song (iTunes preview).",
   line_hidden:i=>`line ${i} hidden`, won:n=>`Got it in ${n} ${n>1?"tries":"try"}`, lost:"Not this time",
-  day_label:n=>`Daily song #${n}`, endless:"Endless mode", go_endless:"Endless mode →", back_daily:"← Daily song", next_in:t=>`Next daily song in <b>${t}</b>`, share:"Share", copied:"Copied!", st_daily:"Daily stats", st_endless:"Endless stats", endless_locked:"Finish today's song to unlock endless mode.",
+  day_label:d=>`Daily song · ${dstr(d)}`, endless:"Endless mode", go_endless:"Endless mode →", back_daily:"← Daily song", next_in:t=>`Next daily song in <b>${t}</b>`, share:"Share", copied:"Copied!", st_daily:"Daily stats", st_endless:"Endless stats", endless_locked:"Finish today's song to unlock endless mode.",
   lotd:"Lyric of the day",
   r_btn:"Report a problem", r_title:"Report a problem", r_type:"What went wrong?", r_t1:"The audio didn't play", r_t2:"The audio is from a different song", r_t3:"The lyrics are wrong", r_t4:"My right answer wasn't accepted", r_t5:"Something else", r_msg:"Tell me more (optional)…", c_opt:"(optional)", r_fields:"Pick what went wrong or write a message (and check the email, if you added one).", r_ok:"Thanks for reporting! I'll take a look 💛",
   c_title:"Get in touch", c_first:"First name", c_last:"Last name", c_email:"Your email", c_msg:"Write your message…", c_send:"Send", c_cancel:"Cancel", c_close:"Close", c_sending:"Sending…", c_ok:"Message sent! Thank you 💛", c_err:"Couldn't send it. Try again in a bit.", c_fields:"Fill in your name, a valid email and a message.",
@@ -246,7 +244,7 @@ const LANGS = {
   song_name:"Nombre de la canción", paste:"Pega la letra aquí", play_this:"Jugar con esta",
   can_listen:n=>`Puedes escuchar <b>${n}</b>`, mid_note:"No se pudo reproducir desde YouTube, así que el fragmento es de la mitad de la canción (adelanto de iTunes).",
   line_hidden:i=>`línea ${i} oculta`, won:n=>`Acertaste en ${n} ${n>1?"intentos":"intento"}`, lost:"Esta vez no",
-  day_label:n=>`Canción del día #${n}`, endless:"Modo infinito", go_endless:"Modo infinito →", back_daily:"← Canción del día", next_in:t=>`Próxima canción del día en <b>${t}</b>`, share:"Compartir", copied:"¡Copiado!", st_daily:"Estadísticas del día", st_endless:"Estadísticas del modo infinito", endless_locked:"Termina la canción de hoy para desbloquear el modo infinito.",
+  day_label:d=>`Canción del día · ${dstr(d)}`, endless:"Modo infinito", go_endless:"Modo infinito →", back_daily:"← Canción del día", next_in:t=>`Próxima canción del día en <b>${t}</b>`, share:"Compartir", copied:"¡Copiado!", st_daily:"Estadísticas del día", st_endless:"Estadísticas del modo infinito", endless_locked:"Termina la canción de hoy para desbloquear el modo infinito.",
   lotd:"Letra del día",
   r_btn:"Reportar un problema", r_title:"Reportar un problema", r_type:"¿Qué salió mal?", r_t1:"El audio no se reprodujo", r_t2:"El audio es de otra canción", r_t3:"La letra está mal", r_t4:"No aceptó mi respuesta correcta", r_t5:"Otra cosa", r_msg:"Cuéntame más (opcional)…", c_opt:"(opcional)", r_fields:"Elige qué salió mal o escribe un mensaje (y revisa el email, si pusiste uno).", r_ok:"¡Gracias por avisar! Le echaré un vistazo 💛",
   c_title:"Contacto", c_first:"Nombre", c_last:"Apellido", c_email:"Tu email", c_msg:"Escribe tu mensaje…", c_send:"Enviar", c_cancel:"Cancelar", c_close:"Cerrar", c_sending:"Enviando…", c_ok:"¡Mensaje enviado! Gracias 💛", c_err:"No se pudo enviar. Inténtalo de nuevo en un rato.", c_fields:"Completa tu nombre, un email válido y un mensaje.",
@@ -267,7 +265,7 @@ const LANGS = {
   song_name:"Nome da música", paste:"Cole a letra aqui", play_this:"Jogar com essa",
   can_listen:n=>`Você pode ouvir <b>${n}</b>`, mid_note:"Não deu pra tocar essa do YouTube, então o trecho é do meio da música (prévia do iTunes).",
   line_hidden:i=>`linha ${i} escondida`, won:n=>`Acertou em ${n} ${n>1?"tentativas":"tentativa"}`, lost:"Não foi dessa vez",
-  day_label:n=>`Música do dia #${n}`, endless:"Modo infinito", go_endless:"Modo infinito →", back_daily:"← Música do dia", next_in:t=>`Próxima música do dia em <b>${t}</b>`, share:"Compartilhar", copied:"Copiado!", st_daily:"Estatísticas do dia", st_endless:"Estatísticas do modo infinito", endless_locked:"Termina a música de hoje pra liberar o modo infinito.",
+  day_label:d=>`Música do dia · ${dstr(d)}`, endless:"Modo infinito", go_endless:"Modo infinito →", back_daily:"← Música do dia", next_in:t=>`Próxima música do dia em <b>${t}</b>`, share:"Compartilhar", copied:"Copiado!", st_daily:"Estatísticas do dia", st_endless:"Estatísticas do modo infinito", endless_locked:"Termina a música de hoje pra liberar o modo infinito.",
   lotd:"Frase do dia",
   r_btn:"Reportar um problema", r_title:"Reportar um problema", r_type:"O que deu errado?", r_t1:"O áudio não tocou", r_t2:"O áudio é de outra música", r_t3:"A letra está errada", r_t4:"Não aceitou minha resposta certa", r_t5:"Outra coisa", r_msg:"Conta mais (opcional)…", c_opt:"(opcional)", r_fields:"Escolhe o que deu errado ou escreve uma mensagem (e confere o e-mail, se colocou um).", r_ok:"Valeu por avisar! Vou dar uma olhada 💛",
   c_title:"Fale comigo", c_first:"Nome", c_last:"Sobrenome", c_email:"Seu e-mail", c_msg:"Escreve sua mensagem…", c_send:"Enviar", c_cancel:"Cancelar", c_close:"Fechar", c_sending:"Enviando…", c_ok:"Mensagem enviada! Valeu 💛", c_err:"Não deu pra enviar. Tenta de novo daqui a pouco.", c_fields:"Preenche seu nome, um e-mail válido e a mensagem.",
@@ -315,6 +313,10 @@ const dayOf = d => Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())
 const today = ()=> dayOf(new Date());
 const DAY0 = 20804; // 17/12/2026 = #1
 const dayNo = d => d-DAY0+1;
+// data do dia no formato do idioma: Dec 17 / 17 dic / 17 dez
+function dstr(d){ const dt=new Date(d*864e5);
+  try{ return new Intl.DateTimeFormat(lang==="pt"?"pt-BR":lang,{month:"short",day:"numeric",timeZone:"UTC"}).format(dt).replace(/ de /g," ").replace(/\./g,""); }
+  catch(e){ return (dt.getUTCMonth()+1)+"/"+dt.getUTCDate(); } }
 function rng(seed){ let a=seed>>>0; return ()=>{ a=a+0x6D2B79F5>>>0; let t=a; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
 function hash(str){ let h=2166136261; for(const c of str) h=Math.imul(h^c.charCodeAt(0),16777619); return h>>>0; }
 // ordem fixa embaralhada das músicas por modo: cada dia pega a próxima, sem repetir até rodar a lista toda
@@ -628,7 +630,7 @@ function render(){
   } else {
     const vis = done ? lines.length : shown;
     const top = `<ul class="lines">${lines.map((l,i)=> i<vis ? `<li class="${i===vis-1&&!done?"new":""}">${esc(l)}</li>` : `<li class="hid" aria-label="${T("line_hidden",i+1)}"></li>`).join("")}</ul>`;
-    $("game").innerHTML = `<div class="vbar" id="vbar"></div><div class="sheet"><i class="clipb" aria-hidden="true"></i><div class="staff" aria-hidden="true"><span style="left:8%;top:-4px">𝄞</span><span style="left:30%;top:2px">♪</span><span style="left:46%;top:-6px">♫</span><span style="left:63%;top:6px">♩</span><span style="left:80%;top:-2px">♬</span></div>${top}</div><div class="panel">${dotsH}${doneH}${formH}${histH}</div>`;
+    $("game").innerHTML = `<div class="vbar" id="vbar"></div><div class="sheet"><i class="clipb" aria-hidden="true"></i>${top}</div><div class="panel">${dotsH}${doneH}${formH}${histH}</div>`;
   }
   drawView();
   bindPlay();
@@ -712,7 +714,7 @@ function ctxInfo(){
 }
 function openContact(report){
   const d=$("contact"), t0=Date.now(), opt=x=>T(x)+(report?" "+T("c_opt"):"");
-  const where = report && G ? (G.daily ? T("day_label",dayNo(G.day)) : T("endless"))+" · "+T(G.audioMode?"m_listen":"m_lyrics") : "";
+  const where = report && G ? (G.daily ? T("day_label",G.day) : T("endless"))+" · "+T(G.audioMode?"m_listen":"m_lyrics") : "";
   d.innerHTML=`<h2 id="ctitle">${T(report?"r_title":"c_title")}</h2>${report?`<p class="csub">${esc(where)}</p>`:""}<form id="cform" novalidate>
     ${report?`<select id="cft" aria-label="${T("r_type")}"><option value="">${T("r_type")}</option>${["r_t1","r_t2","r_t3","r_t4","r_t5"].map(k=>`<option value="${k}">${T(k)}</option>`).join("")}</select>`:""}
     <div class="two"><input id="cf1" autocomplete="given-name" placeholder="${opt("c_first")}" aria-label="${T("c_first")}" maxlength="60"><input id="cf2" autocomplete="family-name" placeholder="${opt("c_last")}" aria-label="${T("c_last")}" maxlength="60"></div>
@@ -743,7 +745,7 @@ function openContact(report){
 
 function drawView(){
   const v=$("vbar"); if(!v) return;
-  if(view==="daily") v.innerHTML = `<span>${T("day_label",dayNo(today()))}</span>${dailyDone(mode)?`<button type="button" class="lnk" id="v-go">${T("go_endless")}</button>`:""}`;
+  if(view==="daily") v.innerHTML = `<span>${T("day_label",today())}</span>${dailyDone(mode)?`<button type="button" class="lnk" id="v-go">${T("go_endless")}</button>`:""}`;
   else v.innerHTML = `<span>${T("endless")}</span><button type="button" class="lnk" id="v-go">${T("back_daily")}</button>`;
   const b=$("v-go"); if(b) b.onclick=()=>{ view = view==="daily"?"endless":"daily"; drawModes(); resume(); };
 }
