@@ -78,7 +78,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .stats b{font:400 26px/1.2 Figtree,sans-serif;color:var(--ink);display:block}
 .small{font-size:13px;color:var(--dim);margin-top:26px}
 .err{color:var(--acc)}
-.lang{position:fixed;top:14px;right:14px;z-index:10}
+.lang{position:absolute;top:14px;right:14px;z-index:10}
 .lang svg{width:30px;height:20px;display:block;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
 #langbtn{display:grid;place-items:center;width:48px;height:44px;min-height:44px;padding:0;border-radius:12px;background:#120e0c;border:1px solid var(--line)}
 #langbtn:hover{border-color:var(--dim);filter:none}
@@ -108,6 +108,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .cbar .tick{position:absolute;top:0;bottom:0;width:2px;background:var(--card)}
 .csec{font:500 22px/1 "Cormorant Garamond",serif;color:var(--mute)}
 .csec b{color:var(--ink);font-weight:600}
+@media(max-width:600px){#f input{flex:1 1 100%}#f button{flex:1 1 0}}
 @media(max-width:480px){h1{font-size:42px}.card{padding:88px 16px 22px}.lines{font-size:22px}.stats div{padding:0 10px}}
 </style>
 </head>
@@ -492,7 +493,7 @@ function render(){
     const total=TOTAL(), secs=clipSecs(), steps=STEPS(isHard());
     top = done ? "" : `<div class="clip"><button type="button" class="pp" id="cplay"></button>
       <div class="cbar"><i class="un" style="width:${secs/total*100}%"></i><i class="pos" id="cpos"></i>${steps.slice(0,-1).map(v=>`<i class="tick" style="left:${v/total*100}%"></i>`).join("")}</div>
-      <p class="csec">${T("can_listen",fmt(secs))}</p>${G.mid?`<p class="small" style="margin:0">${T("mid_note")}</p>`:""}</div>`;
+      <p class="csec">${T("can_listen",fmt(secs))}</p></div>`;
   } else {
     const vis = done ? lines.length : shown;
     top = `<ul class="lines">${lines.map((l,i)=> i<vis ? `<li class="${i===vis-1&&!done?"new":""}">${esc(l)}</li>` : `<li class="hid" aria-label="${T("line_hidden",i+1)}"></li>`).join("")}</ul>`;
