@@ -57,6 +57,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .small{font-size:13px;color:var(--mute);margin-top:22px}
 .err{color:var(--bad)}
+.player{align-items:center}
+.player label{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;flex:1 1 180px}
+.player input{flex:1;min-height:44px;padding:0;border:0;background:none;accent-color:var(--acc)}
 @media(max-width:480px){h1{font-size:42px}.stats b{font-size:24px}.card{transform:none}}
 </style>
 </head>
@@ -87,8 +90,10 @@ const save = ()=>{try{localStorage.setItem("gomezlyrics",JSON.stringify(S))}catc
 const drawStats = ()=>{$("stats").innerHTML=[["Jogos",S.played],["Vitórias",S.won],["Sequência",S.streak],["Recorde",S.best]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join("")};
 
 let G = null, recent = [];
-const SECS = [1,2,4,7,11];
-const audio = new Audio(); let stopT = null;
+const audio = new Audio();
+try{ const v=parseFloat(localStorage.getItem("gomezlyrics-vol")); if(v>=0&&v<=1) audio.volume=v; }catch(e){}
+const syncPlay = ()=>{ const b=$("play"); if(b) b.textContent = audio.paused ? "▶ Ouvir a música" : "■ Parar de ouvir"; };
+for(const ev of ["play","pause","ended"]) audio.addEventListener(ev, syncPlay);
 function itunes(song){
   return new Promise(res=>{
     const cb = "it"+Date.now()+Math.floor(Math.random()*1e4), sc = document.createElement("script");
@@ -103,15 +108,14 @@ function itunes(song){
     document.body.appendChild(sc);
   });
 }
-function stopAudio(){ clearTimeout(stopT); audio.pause(); }
-function playClip(secs){
+function stopAudio(){ audio.pause(); }
+function togglePlay(){
   if(!G||!G.preview) return;
-  clearTimeout(stopT);
+  if(!audio.paused){ audio.pause(); return; }
   if(audio.src!==G.preview) audio.src=G.preview;
   audio.currentTime=0; audio.play().catch(()=>{});
-  if(secs) stopT=setTimeout(()=>audio.pause(), secs*1000);
 }
-function loadPreview(){ const g=G; g.preview=undefined; itunes(g.song).then(u=>{ if(G===g){ g.preview=u; if(g.done) render(); else { const pa=$("pa"); if(pa){ pa.outerHTML=playBtn(); bindPlay(); } } } }); }
+function loadPreview(){ const g=G; g.preview=undefined; itunes(g.song).then(u=>{ if(G===g){ g.preview=u; if(g.done) render(); } }); }
 
 async function fetchLyrics(song){
   const tries = [
@@ -160,13 +164,11 @@ async function newGame(manual){
   $("mgo").onclick=()=>{const t=$("mt").value.trim(),l=$("ml").value; const lines=pickLines(l,t); if(t&&lines) newGame({song:{t,a:"Selena Gomez"},lines});};
 }
 
-function playBtn(){
-  const s=SECS[G.wrong.length];
-  if(G.preview===undefined) return `<p id="pa" class="small" style="margin-top:12px">🎧 procurando o áudio…</p>`;
-  if(!G.preview) return `<p id="pa" class="small" style="margin-top:12px">🎧 sem áudio pra essa música</p>`;
-  return `<div id="pa" class="row"><button type="button" class="ghost" id="play">🎧 Ouvir ${s}s</button></div>`;
+function bindPlay(){
+  const pb=$("play"), vol=$("vol"); if(!pb) return;
+  pb.onclick=togglePlay; syncPlay();
+  vol.oninput=()=>{ audio.volume=+vol.value; try{localStorage.setItem("gomezlyrics-vol",vol.value)}catch(e){} };
 }
-function bindPlay(){ const pb=$("play"); if(pb) pb.onclick=()=>playClip(G.done?0:SECS[G.wrong.length]); }
 function render(){
   const {lines,shown,wrong,done,song,win} = G;
   const vis = done ? lines.length : shown;
@@ -174,7 +176,7 @@ function render(){
   <ul class="lines">${lines.map((l,i)=> i<vis ? `<li class="${i===vis-1&&!done?"new":""}">${esc(l)}</li>` : `<li class="hid">linha ${i+1} — liberada no próximo erro</li>`).join("")}</ul>
   <div class="dots">${Array.from({length:MAX},(_,i)=>`<span class="${i<wrong.length?"x":(win&&i===wrong.length?"y":"")}"></span>`).join("")}</div>
   ${done ? `<p class="msg ${win?"win":"lose"}">${win?`Acertou em ${wrong.length+1}! ♥`:"Não foi dessa vez."} A música era <b>${esc(song.t)}</b> <span style="color:var(--mute)">— ${esc(song.a)}</span></p>
-     <div class="row"><button id="again">Próxima música</button>${G.preview?`<button type="button" class="ghost" id="play">▶ Ouvir a música</button>`:""}</div>`
+     <div class="row"><button id="again">Próxima música</button></div>${G.preview?`<div class="row player"><button type="button" class="ghost" id="play">▶ Ouvir a música</button><label>Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="${audio.volume}" aria-label="Volume"></label></div>`:G.preview===undefined?`<p class="small">🎧 procurando o áudio…</p>`:`<p class="small">🎧 sem áudio pra essa música</p>`}`
   : `<form id="f" autocomplete="off"><input id="g" placeholder="Qual é a música?" aria-label="Seu palpite"><button>Chutar</button><button type="button" class="ghost" id="skip">Pular</button></form><ul class="sug" id="sug"></ul>`}
   <ul class="hist">${wrong.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`;
   bindPlay();
