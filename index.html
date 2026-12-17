@@ -134,20 +134,36 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .hard input:checked::after{transform:translateX(18px);background:#fff}
 .hard input:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
 .hard[hidden]{display:none}
-.clip{display:grid;justify-items:center;gap:14px;margin:0}
-.card.au{padding-top:40px}
-.vwrap{position:relative;width:204px;height:204px;margin:0}
-.vinyl{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 0 25%,rgba(0,0,0,.55) 25.5% 27%,transparent 27.5%),repeating-radial-gradient(circle,#0b0908 0 1.6px,#191412 1.6px 3.2px);box-shadow:0 0 0 1px #2c241f,0 22px 50px rgba(0,0,0,.65),0 0 70px rgba(231,176,126,.14);animation:spin 1.9s linear infinite;animation-play-state:paused}
+/* ---------- modo Ouvir: o card vira um toca-discos ---------- */
+.card.au{padding:22px 22px 22px;border-radius:20px;border:0;margin-bottom:8px;
+  background:linear-gradient(180deg,rgba(255,232,205,.08),transparent 35%,rgba(0,0,0,.28)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.42 0.012' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 0 0.02 0.9 0 0 0 -0.28'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(90deg,#3a2316,#4b2d1b 22%,#3f2618 47%,#4e301e 73%,#392215);
+  box-shadow:inset 0 1px 0 rgba(255,228,196,.18),inset 0 -2px 0 rgba(0,0,0,.35),0 8px 0 #1f130c,0 9px 0 #120b07,0 30px 60px rgba(0,0,0,.6)}
+.deck{position:relative;display:flex;justify-content:center;padding:14px 0 26px}
+.vwrap{position:relative;width:212px;height:212px;transform:translateX(-30px)}
+.vinyl{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 0 25%,rgba(0,0,0,.55) 25.5% 27%,transparent 27.5%),repeating-radial-gradient(circle,#0b0908 0 1.6px,#191412 1.6px 3.2px);box-shadow:0 0 0 5px #0d0a09,0 0 0 6px rgba(255,230,200,.06),0 14px 30px rgba(0,0,0,.6);animation:spin 1.9s linear infinite;animation-play-state:paused}
 .vinyl.on{animation-play-state:running}
 @keyframes spin{to{transform:rotate(360deg)}}
 .lbl{position:absolute;left:25%;top:25%;width:50%;height:50%;border-radius:50%}
-.sheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 25deg,transparent 0 8%,rgba(255,240,220,.08) 12%,transparent 17% 58%,rgba(255,240,220,.06) 62%,transparent 67%)}
-.clip .vp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;min-height:48px;background:var(--ink);color:#1a1310;box-shadow:0 0 0 4px rgba(18,14,12,.45),0 0 26px rgba(243,233,220,.35)}
-.clip .vp svg{width:20px;height:20px;fill:currentColor}
-.clip .vp:hover{filter:brightness(1.06)}
-.arm{position:absolute;right:-46px;top:-6px;width:54px;height:153px;transform-origin:40px 16px;transform:rotate(-26deg);transition:transform .6s cubic-bezier(.4,.1,.2,1);pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
-.arm.on{transform:rotate(-4deg)}
-@media(max-width:480px){.vwrap{width:188px;height:188px}.arm{right:-40px;width:50px;height:141px}}
+.sheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 25deg,transparent 0 8%,rgba(255,240,220,.09) 12%,transparent 17% 58%,rgba(255,240,220,.06) 62%,transparent 67%)}
+.deck .vp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;min-height:48px;background:var(--ink);color:#1a1310;box-shadow:0 0 0 4px rgba(18,14,12,.45),0 0 26px rgba(243,233,220,.35)}
+.deck .vp svg{width:20px;height:20px;fill:currentColor}
+.deck .vp:hover{filter:brightness(1.06)}
+.spindle{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f3ebe1,#8d8378);box-shadow:0 1px 3px rgba(0,0,0,.6)}
+.arm{position:absolute;right:-74px;top:-14px;width:64px;height:165px;transform-origin:62.86% 12.2%;transform:rotate(-24deg);transition:transform .6s cubic-bezier(.4,.1,.2,1);pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.55))}
+.arm.on{transform:rotate(15deg)}
+.ctrl{position:absolute;right:4px;bottom:20px;display:grid;justify-items:center;gap:9px}
+.leds{display:flex;gap:9px}
+.led{width:9px;height:9px;border-radius:50%;background:#3a1f1a;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.led.g{background:radial-gradient(circle at 35% 35%,#b6f5a6,#3fa83a);box-shadow:0 0 8px rgba(110,220,100,.55)}
+.led.r.on{background:radial-gradient(circle at 35% 35%,#ffb3a8,#e0322a);box-shadow:0 0 9px rgba(240,60,50,.75)}
+.knob{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#2a2420 0 30%,transparent 31%),repeating-conic-gradient(#cfc5b9 0 6deg,#8d8378 6deg 12deg);box-shadow:0 0 0 2px #1a120d,0 4px 8px rgba(0,0,0,.5)}
+.spd{font:600 9px/1 Figtree,sans-serif;letter-spacing:.12em;color:rgba(255,232,205,.45)}
+.panel{border-radius:16px;padding:24px 20px 20px;background:linear-gradient(180deg,#120e0c,#0e0b0a);box-shadow:inset 0 2px 8px rgba(0,0,0,.75),0 1px 0 rgba(255,228,196,.1)}
+.panel .cbar{margin:0}
+.panel .csec{margin:20px 0 0}
+.panel .dots{margin:20px 0 24px}
+.panel .msg{margin-top:0}
+@media(max-width:480px){.card.au{padding:16px 14px 16px}.vwrap{width:184px;height:184px;transform:translateX(-24px)}.arm{right:-62px;width:56px;height:144px}.ctrl{right:0;bottom:14px;gap:7px}.knob{width:28px;height:28px}.panel{padding:20px 14px 16px}}
 @media(prefers-reduced-motion:reduce){.vinyl{animation:none}.arm{transition:none}}
 .cbar{position:relative;width:100%;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .cbar .un{position:absolute;inset:0 auto 0 0;background:rgba(231,176,126,.28)}
@@ -156,7 +172,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .csec{font:500 22px/1 "Cormorant Garamond",serif;color:var(--mute);margin:4px 0 0}
 .csec b{color:var(--ink);font:500 19px/1 Figtree,sans-serif;font-variant-numeric:lining-nums}
 #f{row-gap:18px}#f input{flex:1 1 100%}#f button{flex:1 1 0}
-@media(max-width:480px){h1{font-size:42px}.card{padding:88px 16px 14px}.card.au{padding-top:40px}.sub q{font-size:20px}.lines{font-size:22px}.nums div{padding:0 10px}}
+@media(max-width:480px){h1{font-size:42px}.card{padding:88px 16px 14px}.sub q{font-size:20px}.lines{font-size:22px}.nums div{padding:0 10px}}
 </style>
 </head>
 <body>
@@ -422,11 +438,12 @@ function ytFail(){
 function applyVol(){ audio.volume=VOL; audio.muted=MUTED; if(yt){ try{ yt.setVolume(Math.round(VOL*100)); MUTED?yt.mute():yt.unMute(); }catch(e){} } }
 function stopAudio(){ srcPause(); limit=Infinity; }
 
-function syncClip(){ const b=$("cplay"); if(b){ const on=srcPlaying()||loading; b.innerHTML=on?IC.stop:IC.play; $("vinyl").classList.toggle("on",on); $("arm").classList.toggle("on",on); b.setAttribute("aria-label", on?T("stop"):T("listen_n",fmt(clipSecs()))); } }
+function syncClip(){ const b=$("cplay"); if(b){ const on=srcPlaying()||loading; b.innerHTML=on?IC.stop:IC.play; spin(on); b.setAttribute("aria-label", on?T("stop"):T("listen_n",fmt(clipSecs()))); } }
 function playClip(){ if(!SRC()) return; if(srcPlaying()||loading){ srcPause(); onSrc(); return; } srcPlay(clipSecs()); onSrc(); }
 function syncPlay(){
   const b=$("play"); if(!b||!SRC()) return;
   const on=srcPlaying()||loading;
+  spin(on);
   b.innerHTML = on?IC.stop:IC.play; b.setAttribute("aria-label", on?T("stop_listening"):T("listen_song"));
   $("ptxt").textContent = on?T("playing"):(SRC().type==="yt"?T("listen_song"):T("listen_preview"));
 }
@@ -566,27 +583,35 @@ function bindPlay(){
   vol.oninput=()=>{ VOL=+vol.value; MUTED=false; applyVol(); syncVol(); try{localStorage.setItem("gomezlyrics-vol",vol.value)}catch(e){} };
   $("mute").onclick=()=>{ if(VOL===0){ VOL=.6; vol.value=.6; MUTED=false; } else MUTED=!MUTED; applyVol(); syncVol(); };
 }
+// o toca-discos do modo Ouvir: disco, braço, luzes e botão
+function deckHTML(done){
+  return `<div class="deck"><div class="vwrap"><div class="vinyl" id="vinyl"><svg class="lbl" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="lg" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#f4cfa0"/><stop offset=".6" stop-color="#dc8f5c"/><stop offset="1" stop-color="#b65a35"/></radialGradient><path id="lp" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0"/></defs><circle cx="50" cy="50" r="50" fill="url(#lg)"/><circle cx="50" cy="50" r="30" fill="none" stroke="rgba(60,25,12,.25)" stroke-width=".6"/><text font-family="Figtree,sans-serif" font-size="7.2" font-weight="600" letter-spacing="2.2" fill="rgba(55,22,10,.72)"><textPath href="#lp">GOMEZ LYRICS · SELENA GOMEZ ·</textPath></text></svg></div><div class="sheen"></div>${done?`<i class="spindle"></i>`:`<button type="button" class="pp vp" id="cplay"></button>`}
+    <svg class="arm" id="arm" viewBox="0 0 70 180" aria-hidden="true"><defs><linearGradient id="am" x1="0" x2="1"><stop offset="0" stop-color="#8d8378"/><stop offset=".45" stop-color="#efe6da"/><stop offset="1" stop-color="#9b9085"/></linearGradient><radialGradient id="ab" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#d9cfc3"/><stop offset=".7" stop-color="#7d736a"/><stop offset="1" stop-color="#4a423c"/></radialGradient></defs>
+      <circle cx="44" cy="24" r="21" fill="#140f0c" opacity=".55"/><circle cx="44" cy="22" r="19" fill="url(#ab)"/><circle cx="44" cy="22" r="12" fill="#2a231f"/><rect x="37" y="2" width="14" height="16" rx="4" fill="url(#am)"/><circle cx="44" cy="22" r="5" fill="url(#am)"/>
+      <path d="M44 22 L46 120 L31 152" fill="none" stroke="url(#am)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="rotate(30 30 158)"><rect x="22" y="146" width="17" height="25" rx="3" fill="url(#am)"/><rect x="38" y="150" width="7" height="3" rx="1.5" fill="#cfc4b7"/></g></svg></div>
+    <div class="ctrl" aria-hidden="true"><div class="leds"><i class="led g"></i><i class="led r" id="ledr"></i></div><i class="knob"></i><span class="spd">33 · 45</span></div></div>`;
+}
+function spin(on){ const v=$("vinyl"); if(!v) return; v.classList.toggle("on",on); $("arm").classList.toggle("on",on); const l=$("ledr"); if(l) l.classList.toggle("on",on); }
 function render(){
   keep();
   const {lines,shown,wrong,done,song,win} = G;
-  $("game").classList.toggle("au", !!G.audioMode && !done);
-  let top;
+  $("game").classList.toggle("au", !!G.audioMode);
+  const dotsH = `<div class="dots">${Array.from({length:MAX},(_,i)=>`<span class="${i<wrong.length?"x":(win&&i===wrong.length?"y":"")}">${i<wrong.length?XI:""}</span>`).join("")}</div>`;
+  const doneH = done ? `<p class="msg">${win?T("won",wrong.length+1):T("lost")}<b>${esc(song.t)}</b><span>${esc(song.a)}${song.al&&song.al!=="Singles"&&song.al!=="Feat"?` · ${esc(song.al)}`:""}</span></p>
+     <div class="row">${G.daily?`<button id="share" class="ghost">${T("share")}</button><button id="again">${T("go_endless")}</button>`:`<button id="again">${T("next")}</button>`}</div>${G.daily?`<p class="small cd" id="cd"></p>`:""}${G.preview?`<div class="player"><button type="button" class="pp" id="play"></button><div class="pinfo"><span id="ptxt"></span><div class="bar"><i id="prog"></i></div></div><button type="button" class="ic" id="mute"></button><input type="range" id="vol" min="0" max="1" step="0.05" value="${VOL}" aria-label="Volume"></div>`:G.preview===undefined?`<p class="small">${T("finding_audio")}</p>`:`<p class="small">${T("no_audio")}</p>`}` : "";
+  const formH = done ? "" : `<form id="f" autocomplete="off"><input id="g" placeholder="${T("ph")}" aria-label="${T("guess_aria")}"><button>${T("guess")}</button><button type="button" class="ghost" id="skip">${G.audioMode?T("skip1"):T("skip")}</button></form><p class="note" id="note" role="status"></p><ul class="sug" id="sug"></ul>`;
+  const histH = `<ul class="hist">${wrong.map(w=>`<li>${XI}${esc(showGuess(w))}</li>`).join("")}</ul>`;
   if(G.audioMode){
     const total=TOTAL(), secs=clipSecs(), steps=STEPS(isHard());
-    top = done ? "" : `<div class="clip"><div class="vwrap"><div class="vinyl" id="vinyl"><svg class="lbl" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="lg" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#f4cfa0"/><stop offset=".6" stop-color="#dc8f5c"/><stop offset="1" stop-color="#b65a35"/></radialGradient><path id="lp" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0"/></defs><circle cx="50" cy="50" r="50" fill="url(#lg)"/><circle cx="50" cy="50" r="30" fill="none" stroke="rgba(60,25,12,.25)" stroke-width=".6"/><text font-family="Figtree,sans-serif" font-size="7.2" font-weight="600" letter-spacing="2.2" fill="rgba(55,22,10,.72)"><textPath href="#lp">GOMEZ LYRICS · SELENA GOMEZ ·</textPath></text></svg></div><div class="sheen"></div><button type="button" class="pp vp" id="cplay"></button><svg class="arm" id="arm" viewBox="0 0 60 170" aria-hidden="true"><circle cx="40" cy="16" r="13" fill="#2a221d" stroke="#5e5249" stroke-width="1.5"/><circle cx="40" cy="16" r="4.5" fill="#a8988a"/><path d="M40 16 L44 112 L30 146" fill="none" stroke="#bfae9c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="140" width="17" height="24" rx="3" transform="rotate(28 28 152)" fill="#d9c6b1"/></svg></div>
-      <div class="cbar"><i class="un" style="width:${secs/total*100}%"></i><i class="pos" id="cpos"></i>${steps.slice(0,-1).map(v=>`<i class="tick" style="left:${v/total*100}%"></i>`).join("")}</div>
-      <p class="csec">${T("can_listen",fmt(secs))}</p></div>`;
+    const clipH = done ? "" : `<div class="cbar"><i class="un" style="width:${secs/total*100}%"></i><i class="pos" id="cpos"></i>${steps.slice(0,-1).map(v=>`<i class="tick" style="left:${v/total*100}%"></i>`).join("")}</div>
+      <p class="csec">${T("can_listen",fmt(secs))}</p>`;
+    $("game").innerHTML = `${deckHTML(done)}<div class="panel">${clipH}${dotsH}${doneH}${formH}${histH}</div>`;
   } else {
     const vis = done ? lines.length : shown;
-    top = `<ul class="lines">${lines.map((l,i)=> i<vis ? `<li class="${i===vis-1&&!done?"new":""}">${esc(l)}</li>` : `<li class="hid" aria-label="${T("line_hidden",i+1)}"></li>`).join("")}</ul>`;
+    const top = `<ul class="lines">${lines.map((l,i)=> i<vis ? `<li class="${i===vis-1&&!done?"new":""}">${esc(l)}</li>` : `<li class="hid" aria-label="${T("line_hidden",i+1)}"></li>`).join("")}</ul>`;
+    $("game").innerHTML = `${top}${dotsH}${doneH}${formH}${histH}`;
   }
-  $("game").innerHTML = `
-  ${top}
-  <div class="dots">${Array.from({length:MAX},(_,i)=>`<span class="${i<wrong.length?"x":(win&&i===wrong.length?"y":"")}">${i<wrong.length?XI:""}</span>`).join("")}</div>
-  ${done ? `<p class="msg">${win?T("won",wrong.length+1):T("lost")}<b>${esc(song.t)}</b><span>${esc(song.a)}${song.al&&song.al!=="Singles"&&song.al!=="Feat"?` · ${esc(song.al)}`:""}</span></p>
-     <div class="row">${G.daily?`<button id="share" class="ghost">${T("share")}</button><button id="again">${T("go_endless")}</button>`:`<button id="again">${T("next")}</button>`}</div>${G.daily?`<p class="small cd" id="cd"></p>`:""}${G.preview?`<div class="player"><button type="button" class="pp" id="play"></button><div class="pinfo"><span id="ptxt"></span><div class="bar"><i id="prog"></i></div></div><button type="button" class="ic" id="mute"></button><input type="range" id="vol" min="0" max="1" step="0.05" value="${VOL}" aria-label="Volume"></div>`:G.preview===undefined?`<p class="small">${T("finding_audio")}</p>`:`<p class="small">${T("no_audio")}</p>`}`
-  : `<form id="f" autocomplete="off"><input id="g" placeholder="${T("ph")}" aria-label="${T("guess_aria")}"><button>${T("guess")}</button><button type="button" class="ghost" id="skip">${G.audioMode?T("skip1"):T("skip")}</button></form><p class="note" id="note" role="status"></p><ul class="sug" id="sug"></ul>`}
-  <ul class="hist">${wrong.map(w=>`<li>${XI}${esc(showGuess(w))}</li>`).join("")}</ul>`;
   bindPlay();
   const cp=$("cplay"); if(cp){ cp.onclick=playClip; syncClip(); }
   if(done){
