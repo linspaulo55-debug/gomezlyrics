@@ -524,7 +524,7 @@ function render(){
     if(tried.has(norm(t))){ $("note").textContent=T("already"); g.select(); return; }
     guess(t);};
   $("skip").onclick=()=>guess(SKIP_KEY);
-  g.focus();
+  if(!matchMedia("(pointer: coarse)").matches) g.focus(); // no celular o teclado só abre quando a pessoa toca no campo
 }
 
 function guess(v){
