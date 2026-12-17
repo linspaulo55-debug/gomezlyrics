@@ -176,6 +176,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 @media(max-width:480px){.card.au{padding:16px 14px 16px}.vwrap{width:184px;height:184px;transform:translateX(-24px)}.arm{right:-62px;width:56px;height:144px}.ctrl{right:0;bottom:14px;gap:7px}.knob{width:28px;height:28px}.panel{padding:20px 14px 16px}}
 /* ---------- Gomezdle ---------- */
 .card.dle .panel{margin-top:16px;--pbg:#110d0b}
+.dcov{display:block;width:160px;height:160px;margin:4px auto 18px;border-radius:12px;object-fit:cover;box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 0 1px rgba(255,228,196,.12);animation:in .6s ease}
 .dhint{margin:0 0 14px;text-align:center;color:var(--mute);font-size:14px;line-height:1.45}
 .dgrid{margin:20px 0 0;overflow-x:auto;padding:0 0 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .drow{display:grid;grid-template-columns:96px repeat(8,64px);gap:6px;width:max-content;margin:0 auto 6px}
@@ -923,7 +924,7 @@ function dleRender(fresh){
   const s=SONGS.find(x=>x.t===ans)||{t:ans,a:"Selena Gomez"};
   const head=`<div class="drow dhead">${dT("cols").map(c=>`<div>${esc(c)}</div>`).join("")}</div>`;
   const rows=DL.g.slice().reverse().map((t,i)=>dleRow(t,ans,fresh&&i===0)).join("");
-  const doneH = DL.done ? `<p class="msg">${dT("won")(DL.g.length)}<b>${esc(ans)}</b><span>${esc(s.a)}${s.al&&s.al!=="Singles"&&s.al!=="Feat"?` · ${esc(s.al)}`:""}</span></p><div class="row"><button id="share">${T("share")}</button></div><p class="small cd" id="cd"></p>` : "";
+  const doneH = DL.done ? `${cover(ans)?`<img class="dcov" src="${cover(ans).replace("200x200bb","400x400bb")}" alt="" width="160" height="160">`:""}<p class="msg">${dT("won")(DL.g.length)}<b>${esc(ans)}</b><span>${esc(s.a)}${s.al&&s.al!=="Singles"&&s.al!=="Feat"?` · ${esc(s.al)}`:""}</span></p><div class="row"><button id="share">${T("share")}</button></div><p class="small cd" id="cd"></p>` : "";
   const formH = DL.done ? "" : `<p class="dhint">${dT("hint")}</p><form id="f" autocomplete="off"><input id="g" placeholder="${dT("ph")}" aria-label="${T("guess_aria")}"><button>${T("guess")}</button></form><p class="note" id="note" role="status"></p><ul class="sug" id="sug"></ul>`;
   const leg = `<div class="dleg"><span><b class="g"></b>${dT("g")}</span><span><b class="o"></b>${dT("o")}</span><span><b class="r"></b>${dT("r")}</span></div><p class="dnote">${dT("note")}</p>`;
   el.innerHTML = `<div class="vbar" id="vbar"></div><div class="panel">${doneH}${formH}${DL.g.length?`<div class="dgrid" id="dgrid">${head}${rows}</div><p class="dswipe">${dT("swipe")}</p>`:""}${leg}</div>`;
