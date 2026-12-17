@@ -234,8 +234,8 @@ const $ = id => document.getElementById(id);
 let ALL; try{ALL=JSON.parse(localStorage.getItem("gomezlyrics")||"")}catch(e){}
 if(ALL && "played" in ALL) ALL={letra:ALL};
 ALL = ALL||{};
-let mode="letra", hard=false, view="daily";
-try{ const m=JSON.parse(localStorage.getItem("gomezlyrics-mode")||"{}"); if(m.mode==="ouvir") mode="ouvir"; hard=!!m.hard; if(m.view==="endless") view="endless"; }catch(e){}
+let mode="ouvir", hard=false, view="daily"; // sempre abre no Ouvir
+try{ const m=JSON.parse(localStorage.getItem("gomezlyrics-mode")||"{}"); hard=!!m.hard; if(m.view==="endless") view="endless"; }catch(e){}
 // desafio do dia: mesmo dia local = mesma música pra todo mundo
 const dayOf = d => Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
 const today = ()=> dayOf(new Date());
