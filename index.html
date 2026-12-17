@@ -7,68 +7,69 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#a3141c">
+<meta name="theme-color" content="#0c0a09">
 <meta name="claude:search" content="Jogo de adivinhar músicas da Selena Gomez pela letra, estilo Heardle: aparece um verso e, a cada erro, mais um, com dica de áudio. Visual de carta de amor vintage em papel sépia com vermelho.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Courier+Prime&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#efe4d0,#1d1510);--card:light-dark(#fbf6ec,#2a1f18);--ink:light-dark(#2e2018,#f1e6d3);--mute:light-dark(#7d6551,#bba48b);--acc:light-dark(#a3141c,#e2524f);--ok:light-dark(#4f6b2f,#a9c77d);--bad:light-dark(#a3141c,#e2524f);--line:light-dark(#d9c8ad,#46362a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0c0a09;--card:#17120f;--ink:#f3e9dc;--mute:#a8988a;--dim:#5e5249;--acc:#d2232f;--glow:#e7b07e;--ok:#e7b07e;--line:#2c241f}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;min-height:100vh;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-main{max-width:660px;margin:0 auto;padding:36px 16px 60px}
-header{display:flex;align-items:end;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:14px}
-h1{font:400 52px/1 "Instrument Serif",serif;margin:0;color:var(--acc);letter-spacing:-.01em}
-h1 i{color:var(--ink)}
-.heart{width:34px;height:34px;color:var(--acc);margin-bottom:6px}
-.sub{color:var(--mute);margin:12px 0 20px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:22px;font-size:13px;color:var(--mute);border:1px solid var(--line)}
-.stats div{padding:10px 12px;border-left:1px solid var(--line)}.stats div:first-child{border:0}
-.stats b{font:400 30px/1.1 "Instrument Serif",serif;color:var(--ink);display:block}
-.card{background:var(--card);padding:28px 24px 24px;box-shadow:0 1px 0 var(--line),0 14px 30px -18px rgba(60,35,15,.55);transform:rotate(-.4deg);position:relative}
-.card::before{content:"";position:absolute;top:-12px;left:50%;width:96px;height:24px;margin-left:-48px;background:light-dark(rgba(163,20,28,.18),rgba(226,82,79,.25));transform:rotate(2deg)}
-.lines{list-style:none;margin:0;padding:0;font:400 19px/1.45 "Courier Prime",ui-monospace,monospace}
-.lines li{padding:9px 0;border-bottom:1px solid var(--line)}
-.lines li.new{animation:in .4s ease}
-.lines li:last-child{border:0}
-.lines li.hid{color:var(--mute);opacity:.55;font:italic 400 17px "Instrument Serif",serif}
-@keyframes in{from{opacity:0;filter:blur(3px)}}
+body{margin:0;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;min-height:100vh;background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(231,176,126,.16),transparent 70%),var(--bg)}
+main{max-width:620px;margin:0 auto;padding:40px 18px 56px;text-align:center}
+header{display:grid;justify-items:center;gap:14px}
+.key{width:46px;height:74px;filter:drop-shadow(0 0 22px rgba(231,176,126,.45))}
+h1{font:500 50px/1 "Cormorant Garamond",serif;margin:0;letter-spacing:-.01em}
+h1 i{color:var(--glow)}
+.sub{color:var(--mute);margin:12px auto 34px;max-width:420px;font-size:15px}
+.card{position:relative;padding:34px 22px 26px;border-radius:220px 220px 22px 22px;background:linear-gradient(180deg,rgba(231,176,126,.09),rgba(231,176,126,.02) 45%,transparent),var(--card);border:1px solid var(--line)}
+.lines{list-style:none;margin:6px 0 0;padding:0;font:500 26px/1.3 "Cormorant Garamond",serif}
+.lines li{padding:9px 4px}
+.lines li.new{animation:in .6s ease}
+.lines li.hid{padding:20px 0}
+.lines li.hid::before{content:"";display:block;height:1px;width:46%;margin:0 auto;background:linear-gradient(90deg,transparent,var(--dim),transparent)}
+@keyframes in{from{opacity:0;filter:blur(4px)}}
 @media(prefers-reduced-motion:reduce){.lines li{animation:none}}
-.dots{display:flex;gap:10px;margin:18px 0 14px;font-size:20px;line-height:1}
-.dots span{color:var(--line)}
-.dots span::before{content:"♥"}
-.dots .x{color:var(--mute);opacity:.45}.dots .x::before{content:"♡"}
-.dots .y{color:var(--acc)}
-form{display:flex;gap:8px;flex-wrap:wrap}
-input{flex:1 1 220px;font:16px Figtree,sans-serif;padding:12px 14px;border-radius:2px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
-button{font:600 16px Figtree,sans-serif;padding:12px 18px;border-radius:2px;border:0;background:var(--acc);color:#fbf6ec;cursor:pointer;min-height:46px}
-button.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.sug{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);background:var(--card)}
+.dots{display:flex;justify-content:center;gap:10px;margin:22px 0 22px}
+.dots span{width:9px;height:9px;border-radius:50%;border:1px solid var(--mute)}
+.dots .x{background:var(--acc);border-color:var(--acc)}
+.dots .y{background:var(--glow);border-color:var(--glow);box-shadow:0 0 12px var(--glow)}
+form{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+input{flex:1 1 240px;font:16px Figtree,sans-serif;padding:12px 4px;border:0;border-bottom:1px solid var(--dim);background:transparent;color:var(--ink);min-height:46px;text-align:center}
+input::placeholder{color:var(--dim)}
+input:focus,input:focus-visible{border-color:var(--glow);outline:0}
+button{font:600 15px Figtree,sans-serif;padding:12px 24px;border-radius:999px;border:0;background:var(--acc);color:#fff;cursor:pointer;min-height:46px;transition:filter .2s}
+button:hover{filter:brightness(1.12)}
+button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line)}
+button.ghost:hover{color:var(--ink);border-color:var(--dim)}
+button:focus-visible,textarea:focus-visible,.player input:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+.sug{list-style:none;margin:10px auto 0;padding:6px;max-width:420px;border:1px solid var(--line);border-radius:16px;background:#120e0c;text-align:start}
 .sug:empty{display:none}
-.sug li{padding:10px 14px;cursor:pointer}
-.sug li small{color:var(--mute)}
+.sug li{padding:10px 14px;border-radius:10px;cursor:pointer}
 .sug li:hover,.sug li.on{background:var(--line)}
-.hist{list-style:none;padding:0;margin:14px 0 0;font-size:15px;color:var(--mute)}
+.hist{list-style:none;padding:0;margin:18px 0 0;font-size:14px;color:var(--dim);display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px}
 .hist li{text-decoration:line-through}
-.msg{margin-top:16px;font:400 24px/1.25 "Instrument Serif",serif}
-.msg b{color:var(--acc);font-weight:400;font-style:italic}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.small{font-size:13px;color:var(--mute);margin-top:22px}
-.err{color:var(--bad)}
+.msg{margin:4px 0 0;font:500 26px/1.25 "Cormorant Garamond",serif;color:var(--mute)}
+.msg b{display:block;margin:6px 0 2px;font:italic 500 40px/1.05 "Cormorant Garamond",serif;color:var(--ink)}
+.msg span{font-size:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px}
 .player{align-items:center}
-.player label{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;flex:1 1 180px}
-.player input{flex:1;min-height:44px;padding:0;border:0;background:none;accent-color:var(--acc)}
-@media(max-width:480px){h1{font-size:42px}.stats b{font-size:24px}.card{transform:none}}
+.player label{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;flex:0 1 220px}
+.player input{flex:1;min-height:44px;padding:0;border:0;accent-color:var(--acc)}
+textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--ink)}
+.stats{display:flex;justify-content:center;margin:34px 0 0;font-size:13px;color:var(--mute)}
+.stats div{padding:0 18px;border-left:1px solid var(--line)}.stats div:first-child{border:0}
+.stats b{font:400 26px/1.2 Figtree,sans-serif;color:var(--ink);display:block}
+.small{font-size:13px;color:var(--dim);margin-top:26px}
+.err{color:var(--acc)}
+@media(max-width:480px){h1{font-size:42px}.card{border-radius:160px 160px 18px 18px;padding-top:44px}.lines{font-size:22px}.stats div{padding:0 10px}}
 </style>
 </head>
 <body>
 <main>
-  <header><h1>Gomez <i>Lyrics</i></h1><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.7 1.3 4.6 2.7.4.6 1 .6 1.4 0 .9-1.4 2.4-2.7 4.6-2.7 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg></header>
+  <header><svg class="key" viewBox="0 0 46 74" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d2a8"/><stop offset="1" stop-color="#c9724f"/></linearGradient></defs><path fill="url(#kg)" d="M23 0a19 19 0 0 1 9.6 35.4L40 74H6l7.4-38.6A19 19 0 0 1 23 0z"/></svg><h1>Gomez <i>Lyrics</i></h1></header>
   <p class="sub">Adivinha a música da Selena (solo, The Scene e feats) pela letra. 5 chances, uma linha nova a cada erro.</p>
-  <div class="stats" id="stats"></div>
   <div class="card" id="game"><p>Carregando…</p></div>
+  <div class="stats" id="stats"></div>
   <p class="small">As letras são buscadas na hora no lrclib.net. Precisa de internet. Se uma música não for encontrada, o jogo sorteia outra.</p>
 </main>
 <script>
@@ -173,9 +174,9 @@ function render(){
   const {lines,shown,wrong,done,song,win} = G;
   const vis = done ? lines.length : shown;
   $("game").innerHTML = `
-  <ul class="lines">${lines.map((l,i)=> i<vis ? `<li class="${i===vis-1&&!done?"new":""}">${esc(l)}</li>` : `<li class="hid">linha ${i+1} — liberada no próximo erro</li>`).join("")}</ul>
+  <ul class="lines">${lines.map((l,i)=> i<vis ? `<li class="${i===vis-1&&!done?"new":""}">${esc(l)}</li>` : `<li class="hid" aria-label="linha ${i+1} escondida"></li>`).join("")}</ul>
   <div class="dots">${Array.from({length:MAX},(_,i)=>`<span class="${i<wrong.length?"x":(win&&i===wrong.length?"y":"")}"></span>`).join("")}</div>
-  ${done ? `<p class="msg ${win?"win":"lose"}">${win?`Acertou em ${wrong.length+1}! ♥`:"Não foi dessa vez."} A música era <b>${esc(song.t)}</b> <span style="color:var(--mute)">— ${esc(song.a)}</span></p>
+  ${done ? `<p class="msg">${win?`Acertou em ${wrong.length+1} ${wrong.length?"tentativas":"tentativa"}`:"Não foi dessa vez"}<b>${esc(song.t)}</b><span>${esc(song.a)}</span></p>
      <div class="row"><button id="again">Próxima música</button></div>${G.preview?`<div class="row player"><button type="button" class="ghost" id="play">▶ Ouvir a música</button><label>Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="${audio.volume}" aria-label="Volume"></label></div>`:G.preview===undefined?`<p class="small">🎧 procurando o áudio…</p>`:`<p class="small">🎧 sem áudio pra essa música</p>`}`
   : `<form id="f" autocomplete="off"><input id="g" placeholder="Qual é a música?" aria-label="Seu palpite"><button>Chutar</button><button type="button" class="ghost" id="skip">Pular</button></form><ul class="sug" id="sug"></ul>`}
   <ul class="hist">${wrong.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`;
