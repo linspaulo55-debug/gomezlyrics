@@ -155,7 +155,7 @@ try{ GAMES = JSON.parse(localStorage.getItem("gomezlyrics-game")||"{}")||{}; }ca
 function keep(){
   if(!G) return;
   GAMES[G.audioMode?"ouvir":"letra"] = G;
-  const plain = {}; for(const k in GAMES){ const g=GAMES[k]; if(g&&g.song) plain[k]={song:g.song,lines:g.lines,shown:g.shown,wrong:g.wrong,done:g.done,win:g.win,audioMode:g.audioMode,src:g.audioMode?g.src:undefined,hard:g.hard,mid:g.mid,preview:g.audioMode?g.preview:undefined}; }
+  const plain = {}; for(const k in GAMES){ const g=GAMES[k]; if(g&&g.song) plain[k]={song:g.song,lines:g.lines,shown:g.shown,wrong:g.wrong,done:g.done,win:g.win,audioMode:g.audioMode,src:g.audioMode?g.src:undefined,hard:g.hard,start:g.start,mid:g.mid,preview:g.audioMode?g.preview:undefined}; }
   try{ localStorage.setItem("gomezlyrics-game", JSON.stringify(plain)); }catch(e){}
 }
 function resume(){
@@ -196,11 +196,13 @@ const YT_INV=["https://inv.nadeko.net","https://invidious.nerdvpn.de","https://y
 const YT_PIPED=["https://pipedapi.kavin.rocks","https://api.piped.private.coffee","https://pipedapi.adminforge.de"];
 const BAD=/\b(live|ao vivo|cover|karaoke|remix|sped|slowed|reverb|instrumental|acoustic|reaction|8d|nightcore|tradu|legendado|mashup|edit|loop|1 hour|hora)\b/i;
 async function getJSON(u,ms=5000){ const c=new AbortController(); const t=setTimeout(()=>c.abort(),ms); try{ const r=await fetch(u,{signal:c.signal}); return r.ok?await r.json():null; }catch(e){ return null; } finally{ clearTimeout(t); } }
-async function ytFind(song){
+async function ytFind(song, dur){
   const q=`${song.f&&!/selena/i.test(song.a)?song.a+" selena gomez":song.a} ${song.t} official audio`;
   const k=norm(song.t.replace(/\(.*?\)/g,""));
   const pick=list=>{ const ok=list.filter(v=>v.id&&norm(v.title).includes(k)&&!BAD.test(v.title.replace(new RegExp(song.t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"),""))&&(!v.len||(v.len>60&&v.len<600)));
-    return (ok.find(v=>/audio/i.test(v.title))||ok.find(v=>/lyric/i.test(v.title))||ok[0]||{}).id; };
+    const near = dur ? ok.filter(v=>v.len&&Math.abs(v.len-dur)<=3) : [];
+    const pool = near.length ? near : ok;
+    return (pool.find(v=>/audio/i.test(v.title))||pool.find(v=>/lyric/i.test(v.title))||pool[0]||{}).id; };
   let pref=null; try{pref=localStorage.getItem("gomezlyrics-yth")}catch(e){}
   const hosts=[...YT_INV.map(h=>["i",h]),...YT_PIPED.map(h=>["p",h])].sort((a,b)=>(b[1]===pref)-(a[1]===pref));
   for(const [kind,h] of hosts){
@@ -219,10 +221,12 @@ function srcPlaying(){ const s=SRC(); if(!s) return false; return s.type==="yt" 
 function srcTime(){ const s=SRC(); return !s?0 : s.type==="yt" ? (yt?yt.getCurrentTime()||0:0) : audio.currentTime; }
 function srcDur(){ const s=SRC(); return !s?0 : s.type==="yt" ? (yt?yt.getDuration()||0:0) : (audio.duration||30); }
 function srcPause(){ loading=false; audio.pause(); if(yt&&ytState!==-1&&ytState!==5) try{yt.pauseVideo()}catch(e){} cancelAnimationFrame(raf); }
+let off=0;
 function srcPlay(lim){
   const s=SRC(); if(!s) return;
-  limit=lim; loading=true;
-  if(s.type==="yt"){ if(!yt) return; if(ytCued!==s.id){ yt.loadVideoById({videoId:s.id,startSeconds:0}); ytCued=s.id; } else { yt.seekTo(0,true); yt.playVideo(); } }
+  off = isFinite(lim) && s.type==="yt" ? (G.start||0) : 0;
+  limit=off+lim; loading=true;
+  if(s.type==="yt"){ if(!yt) return; if(ytCued!==s.id){ yt.loadVideoById({videoId:s.id,startSeconds:off}); ytCued=s.id; } else { yt.seekTo(off,true); yt.playVideo(); } }
   else { if(audio.src!==s.url) audio.src=s.url; audio.currentTime=0; audio.play().catch(()=>{}); }
   cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);
 }
@@ -234,7 +238,8 @@ function loop(){
   if(!on && !loading){ raf=null; return; }
   if(real){
     const t=srcTime(), d=srcDur();
-    const cp=$("cpos"); if(cp&&isFinite(limit)) cp.style.width=Math.min(t,limit)/TOTAL()*100+"%";
+    if(isFinite(limit) && t < off-0.25) { raf=requestAnimationFrame(loop); return; } // ainda buscando o ponto de início
+    const cp=$("cpos"); if(cp&&isFinite(limit)) cp.style.width=Math.max(0,Math.min(t,limit)-off)/TOTAL()*100+"%";
     const pg=$("prog"); if(pg&&d) pg.style.width=Math.min(t,d)/d*100+"%";
     if(t>=limit){ srcPause(); onSrc(); return; }
   }
@@ -280,7 +285,17 @@ function itunes(song){
 }
 function loadPreview(){ const g=G; g.preview=undefined; itunes(g.song).then(u=>{ if(G===g){ g.preview=u; if(u) g.src={type:"html",url:u}; if(g.done){ render(); autoPlay(); } } }); }
 
-async function fetchLyrics(song){
+async function fetchLyrics(song){ const d=await lrcRecord(song); return d&&d.plainLyrics; }
+// quando a voz entra (em segundos) e a duração da faixa, pela letra sincronizada
+async function lrcInfo(song){
+  const d=await lrcRecord(song); if(!d) return null;
+  let first=null; const m=(d.syncedLyrics||"").match(/\[(\d+):(\d+(?:\.\d+)?)\][^\S\n]*[^\s\[]/);
+  if(m) first=(+m[1])*60+(+m[2]);
+  return {first, dur:d.duration||null};
+}
+const lrcCache={};
+async function lrcRecord(song){
+  if(song.t in lrcCache) return lrcCache[song.t];
   const tries = [
     `https://lrclib.net/api/get?artist_name=${encodeURIComponent(song.a)}&track_name=${encodeURIComponent(song.t)}`,
     `https://lrclib.net/api/get?artist_name=Selena%20Gomez&track_name=${encodeURIComponent(song.t)}`,
@@ -291,10 +306,10 @@ async function fetchLyrics(song){
     try{
       const r = await fetch(u); if(!r.ok) continue;
       let d = await r.json(); if(Array.isArray(d)) d = d.find(x=>x.plainLyrics && okArtist(song,x.artistName)&&norm(x.trackName).startsWith(norm(song.t).slice(0,6)));
-      if(d && d.plainLyrics) return d.plainLyrics;
+      if(d && d.plainLyrics) return lrcCache[song.t]=d;
     }catch(e){}
   }
-  return null;
+  return lrcCache[song.t]=null;
 }
 
 const deacc = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -347,8 +362,11 @@ async function newGame(manual){
     for(let n=0;n<10;n++){
       const song = pickSong();
       $("game").innerHTML = `<p>Procurando a música…</p>`;
-      const [p, id] = await Promise.all([ytReady(), ytFind(song)]); if(my!==gameId) return;
-      if(p && id){ G = {song, hard, src:{type:"yt",id}, preview:true, audioMode:true, shown:1, wrong:[], done:false}; cue(); return render(); }
+      const [p, info] = await Promise.all([ytReady(), lrcInfo(song)]); if(my!==gameId) return;
+      const id = p && await ytFind(song, info&&info.dur); if(my!==gameId) return;
+      // introdução longa: começa 1,5s antes da voz entrar
+      const start = info&&info.first>4 ? Math.round((info.first-1.5)*10)/10 : 0;
+      if(p && id){ G = {song, hard, start, src:{type:"yt",id}, preview:true, audioMode:true, shown:1, wrong:[], done:false}; cue(); return render(); }
       const u = await itunes(song); if(my!==gameId) return;
       if(u){ G = {song, hard, src:{type:"html",url:u}, preview:true, mid:true, audioMode:true, shown:1, wrong:[], done:false}; return render(); }
     }
