@@ -278,16 +278,40 @@ async function fetchLyrics(song){
   return null;
 }
 
+const deacc = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function titleRe(title, accentless){
+  let core = title.replace(/\(.*?\)/g,"").trim(); if(accentless) core=deacc(core);
+  const toks = core.split(/\s+/).map(w=> w==="&" ? "(?:&|and|n)" : w.replace(/[^\p{L}\p{N}']/gu,"").replace(/'/g,"['’]?")).filter(Boolean);
+  if(!toks.length) return null;
+  return new RegExp("(^|[^\\p{L}\\p{N}])(" + toks.join("[^\\p{L}\\p{N}]+") + ")(?=$|[^\\p{L}\\p{N}])","giu");
+}
 function pickLines(text, title){
   const all = text.split(/\r?\n/).map(l=>l.replace(/\[.*?\]/g,"").trim()).filter(l=>l.length>3);
   const lines = []; for(const l of all) if(lines[lines.length-1]!==l) lines.push(l);
   if(lines.length < MAX) return null;
-  const tn = norm(title);
-  const has = l => tn.length>3 && norm(l).includes(tn);
-  // prefer a start where the first line doesn't give away the title
-  const starts = []; for(let i=0;i<=lines.length-MAX;i++) if(!has(lines[i])) starts.push(i);
-  const s = starts.length ? starts[Math.floor(Math.random()*starts.length)] : 0;
-  return lines.slice(s, s+MAX);
+  const re = titleRe(title, true);
+  const has = l => !!re && (re.lastIndex=0, re.test(deacc(l)));
+  // escolhe o trecho de 5 linhas com menos menções ao nome da música (de preferência nenhuma)
+  let best = Infinity, starts = [];
+  for(let i=0;i<=lines.length-MAX;i++){
+    const n = lines.slice(i,i+MAX).filter(has).length;
+    if(n<best){ best=n; starts=[i]; } else if(n===best) starts.push(i);
+  }
+  const st = starts[Math.floor(Math.random()*starts.length)];
+  let out = lines.slice(st, st+MAX);
+  if(best>0){
+    // não tem trecho limpo: esconde o nome
+    const reO = titleRe(title, false), reA = titleRe(title, true);
+    out = out.map(l=>{
+      let m = l.replace(reO, (x,pre)=>pre+"____");
+      if(m===l && reA){ // letra sem acento: marca no texto sem acento e aplica na original
+        const d=deacc(l);
+        if(d.length===l.length){ const mark=d.replace(reA,(x,pre,w)=>pre+"\u0000".repeat(w.length)); m=[...mark].map((c,k)=>c==="\u0000"?c:l[k]).join("").replace(/\u0000+/g,"____"); }
+      }
+      return m;
+    });
+  }
+  return out;
 }
 
 let gameId=0;
