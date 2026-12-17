@@ -220,7 +220,7 @@ function applyLang(){
   $("m-letra").textContent=T("m_lyrics"); $("m-ouvir").textContent=T("m_listen");
   document.querySelector(".seg").setAttribute("aria-label",T("m_aria"));
   $("made").innerHTML=T("made",'<span style="color:var(--ink)">\u2665\ufe0e</span>');
-  $("legal").innerHTML=T("legal",x=>`<a href="https://lrclib.net">${x}</a>`,x=>`<a href="https://github.com/vi-vicio/gomezlyrics/issues">${x}</a>`);
+  $("legal").innerHTML=T("legal",x=>`<a href="https://lrclib.net">${x}</a>`,x=>`<a href="mailto:contato@gomezlyrics.com?subject=Gomez%20Lyrics">${x}</a>`);
   $("langbtn").innerHTML=FLAGS[lang]; $("langbtn").setAttribute("aria-label","Language: "+LANGS[lang].name);
   $("langmenu").innerHTML=Object.keys(LANGS).map(k=>`<li><button type="button" role="menuitemradio" aria-checked="${k===lang}" data-l="${k}">${FLAGS[k]}<span>${LANGS[k].name}</span></button></li>`).join("");
 }
