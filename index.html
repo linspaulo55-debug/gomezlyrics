@@ -148,6 +148,23 @@ function drawModes(){
 }
 
 let G = null, recent = [];
+let GAMES = {};
+try{ GAMES = JSON.parse(localStorage.getItem("gomezlyrics-game")||"{}")||{}; }catch(e){ GAMES={}; }
+function keep(){
+  if(!G) return;
+  GAMES[G.audioMode?"ouvir":"letra"] = G;
+  const plain = {}; for(const k in GAMES){ const g=GAMES[k]; if(g&&g.song) plain[k]={song:g.song,lines:g.lines,shown:g.shown,wrong:g.wrong,done:g.done,win:g.win,audioMode:g.audioMode,src:g.audioMode?g.src:undefined,mid:g.mid,preview:g.audioMode?g.preview:undefined}; }
+  try{ localStorage.setItem("gomezlyrics-game", JSON.stringify(plain)); }catch(e){}
+}
+function resume(){
+  stopAudio();
+  const g = GAMES[mode];
+  if(!g || !g.song || g.done || (mode==="ouvir")!==!!g.audioMode){ newGame(); return; }
+  G = g; gameId++;
+  if(G.audioMode){ if(G.src&&G.src.type==="yt"){ ytReady().then(p=>{ if(G===g){ if(p) cue(); else ytFail(); } }); } }
+  else loadPreview();
+  render();
+}
 const audio = new Audio();
 let VOL=.8, MUTED=false;
 try{ const v=parseFloat(localStorage.getItem("gomezlyrics-vol")); if(v>=0&&v<=1) VOL=v; }catch(e){}
@@ -356,6 +373,7 @@ function bindPlay(){
   $("mute").onclick=()=>{ if(VOL===0){ VOL=.6; vol.value=.6; MUTED=false; } else MUTED=!MUTED; applyVol(); syncVol(); };
 }
 function render(){
+  keep();
   const {lines,shown,wrong,done,song,win} = G;
   let top;
   if(G.audioMode){
@@ -409,10 +427,10 @@ function finish(){
   save(); drawStats(); render();
 }
 
-$("m-letra").onclick=()=>{ if(mode!=="letra"){ mode="letra"; drawModes(); newGame(); } };
-$("m-ouvir").onclick=()=>{ if(mode!=="ouvir"){ mode="ouvir"; drawModes(); newGame(); } };
-$("hard").onchange=e=>{ hard=e.target.checked; drawModes(); newGame(); };
-drawModes(); newGame();
+$("m-letra").onclick=()=>{ if(mode!=="letra"){ mode="letra"; drawModes(); resume(); } };
+$("m-ouvir").onclick=()=>{ if(mode!=="ouvir"){ mode="ouvir"; drawModes(); resume(); } };
+$("hard").onchange=e=>{ hard=e.target.checked; drawModes(); if(G&&G.audioMode){ stopAudio(); render(); } };
+drawModes(); resume();
 }
 </script>
 </body>
