@@ -161,6 +161,10 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .knob{position:relative;display:block;padding:0;border:0;min-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .32s cubic-bezier(.3,1.6,.5,1);width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#2a2420 0 30%,transparent 31%),repeating-conic-gradient(#cfc5b9 0 6deg,#8d8378 6deg 12deg);box-shadow:0 0 0 2px #1a120d,0 4px 8px rgba(0,0,0,.5)}
 .spd{font:600 9px/1 Figtree,sans-serif;letter-spacing:.12em;color:rgba(255,232,205,.45)}
 .spd b{font-weight:600;transition:color .2s}.spd b.on{color:var(--glow)}
+.knob{animation:glint 7s ease-in-out 3.5s infinite}
+@keyframes glint{0%,84%,100%{filter:none}91%{filter:brightness(1.35) drop-shadow(0 0 5px rgba(255,226,170,.55))}}
+.arm .glint{animation:aglint 7s ease-in-out 5s infinite;opacity:0}
+@keyframes aglint{0%,84%,100%{opacity:0}91%{opacity:1}}
 .knob::after{content:"";position:absolute;left:50%;top:3px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:#f4cfa0;box-shadow:0 0 4px rgba(244,207,160,.7)}
 .knob:hover{filter:brightness(1.08)}.knob:active{filter:brightness(.92)}
 .panel{border-radius:16px;padding:24px 20px 20px;background:linear-gradient(180deg,#120e0c,#0e0b0a);box-shadow:inset 0 2px 8px rgba(0,0,0,.75),0 1px 0 rgba(255,228,196,.1)}
@@ -169,7 +173,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .panel .dots{margin:20px 0 24px}
 .panel .msg{margin-top:0}
 @media(max-width:480px){.card.au{padding:16px 14px 16px}.vwrap{width:184px;height:184px;transform:translateX(-24px)}.arm{right:-62px;width:56px;height:144px}.ctrl{right:0;bottom:14px;gap:7px}.knob{width:28px;height:28px}.panel{padding:20px 14px 16px}}
-@media(prefers-reduced-motion:reduce){.vinyl{animation:none}.arm{transition:none}}
+@media(prefers-reduced-motion:reduce){.clipb,.knob,.arm .glint{animation:none!important}.vinyl{animation:none}.arm{transition:none}}
 /* ---------- modo Letra: o card vira a capa de um disco ---------- */
 .vbar{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:16px;font:600 10.5px/1.2 Figtree,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,228,196,.5);text-shadow:0 1px 0 rgba(0,0,0,.55)}
 .vbar .lnk{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--glow);text-decoration:none;min-height:0;padding:4px 0}
@@ -178,9 +182,10 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .sheet{position:relative;margin:24px 4px 24px;padding:30px 26px 22px;border-radius:3px;color:#2b1f18;transform:rotate(-.35deg);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .32 0'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .09' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .25 0 0 0 .13 0'/%3E%3C/filter%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='4' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .5 0 0 0 0 .34 0 0 -.9 0 .22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23m%29'/%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3Crect width='100%25' height='100%25' filter='url%28%23g%29'/%3E%3C/svg%3E"),radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(150,112,64,.2)),linear-gradient(180deg,#fcf8ef,#f4ecdc);
   box-shadow:inset 0 0 0 1px rgba(120,90,60,.12),0 2px 3px rgba(0,0,0,.35),0 14px 28px rgba(0,0,0,.45)}
-.clipb{cursor:pointer;z-index:2;transform-origin:50% 0;-webkit-tap-highlight-color:transparent;position:absolute;top:-15px;left:50%;width:96px;height:28px;margin-left:-48px;border-radius:7px 7px 4px 4px;background:linear-gradient(180deg,#f0d49c,#c99c57 45%,#8f6630);box-shadow:inset 0 1px 0 rgba(255,250,235,.6),0 3px 6px rgba(0,0,0,.45)}
+.clipb{cursor:pointer;z-index:2;transform-origin:50% 0;-webkit-tap-highlight-color:transparent;position:absolute;top:-15px;left:50%;width:96px;height:28px;margin-left:-48px;border-radius:7px 7px 4px 4px;background:linear-gradient(105deg,transparent 40%,rgba(255,248,225,.85) 50%,transparent 60%) 160% 0/250% 100% no-repeat,linear-gradient(180deg,#f0d49c,#c99c57 45%,#8f6630);box-shadow:inset 0 1px 0 rgba(255,250,235,.6),0 3px 6px rgba(0,0,0,.45);animation:sheen 7s ease-in-out 1.5s infinite}
+@keyframes sheen{0%,82%{background-position:160% 0,0 0}96%,100%{background-position:-60% 0,0 0}}
 .clipb::after{content:"";position:absolute;left:50%;top:6px;width:30px;height:8px;margin-left:-15px;border-radius:4px;background:rgba(70,45,20,.55);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
-.clipb.snap{animation:snap .42s cubic-bezier(.3,.7,.4,1)}
+.clipb.snap{animation:snap .42s cubic-bezier(.3,.7,.4,1),sheen 7s ease-in-out 1.5s infinite}
 @keyframes snap{0%{transform:none}18%{transform:translateY(3px) scale(1.04,.86)}40%{transform:translateY(-2px) scale(.98,1.06)}62%{transform:translateY(1px)}100%{transform:none}}
 .sheet.jig{animation:jig .5s cubic-bezier(.3,.7,.4,1)}
 @keyframes jig{0%{transform:rotate(-.35deg)}20%{transform:rotate(-.35deg) translateY(2px)}45%{transform:rotate(.15deg) translateY(-1px)}70%{transform:rotate(-.5deg)}100%{transform:rotate(-.35deg)}}
@@ -627,7 +632,7 @@ function deckHTML(done){
     <svg class="arm" id="arm" viewBox="0 0 70 180" aria-hidden="true"><defs><linearGradient id="am" x1="0" x2="1"><stop offset="0" stop-color="#8d8378"/><stop offset=".45" stop-color="#efe6da"/><stop offset="1" stop-color="#9b9085"/></linearGradient><radialGradient id="ab" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#d9cfc3"/><stop offset=".7" stop-color="#7d736a"/><stop offset="1" stop-color="#4a423c"/></radialGradient></defs>
       <circle cx="44" cy="24" r="21" fill="#140f0c" opacity=".55"/><circle cx="44" cy="22" r="19" fill="url(#ab)"/><circle cx="44" cy="22" r="12" fill="#2a231f"/><rect x="37" y="2" width="14" height="16" rx="4" fill="url(#am)"/><circle cx="44" cy="22" r="5" fill="url(#am)"/>
       <path d="M44 22 L46 120 L31 152" fill="none" stroke="url(#am)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-      <g transform="rotate(30 30 158)"><rect x="22" y="146" width="17" height="25" rx="3" fill="url(#am)"/><rect x="38" y="150" width="7" height="3" rx="1.5" fill="#cfc4b7"/></g><path class="hit" d="M44 22 L46 120 L31 152 L28 168" fill="none" stroke="transparent" stroke-width="22" stroke-linecap="round"/><circle class="hitc" cx="44" cy="22" r="20" fill="transparent"/></svg></div>
+      <g transform="rotate(30 30 158)"><rect x="22" y="146" width="17" height="25" rx="3" fill="url(#am)"/><rect x="38" y="150" width="7" height="3" rx="1.5" fill="#cfc4b7"/></g><path class="glint" d="M44 22 L46 120 L31 152" fill="none" stroke="rgba(255,246,225,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 3px rgba(255,236,190,.9))"/><path class="hit" d="M44 22 L46 120 L31 152 L28 168" fill="none" stroke="transparent" stroke-width="22" stroke-linecap="round"/><circle class="hitc" cx="44" cy="22" r="20" fill="transparent"/></svg></div>
     <div class="ctrl" aria-hidden="true"><div class="leds"><i class="led g"></i><i class="led r" id="ledr"></i></div><button type="button" class="knob" id="knob" tabindex="-1" style="transform:rotate(${(KN||0)*90}deg)"></button><span class="spd"><b${(KN||0)%2?"":` class="on"`}>33</b> · <b${(KN||0)%2?` class="on"`:""}>45</b></span></div></div>`;
 }
 // rodinha: gira um "clique" e faz um som de catraca
@@ -651,21 +656,19 @@ document.addEventListener("click",e=>{ const k=e.target.closest("#knob"); if(!k)
 function actx(){ KCTX=KCTX||new (window.AudioContext||window.webkitAudioContext)(); if(KCTX.state==="suspended") KCTX.resume(); return KCTX; }
 function noiseBuf(c,sec,shape){ const n=c.sampleRate*sec|0, b=c.createBuffer(1,n,c.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=shape(i/n); return b; }
 function armSound(){ try{
-  const c=actx(), t0=c.currentTime, out=c.createGain(); out.gain.value=.9;
-  const warm=c.createBiquadFilter(); warm.type="lowpass"; warm.frequency.value=2400; warm.Q.value=.5; warm.connect(out); out.connect(c.destination);
-  // apoio macio da agulha: um "tump" abafado
-  const o=c.createOscillator(), og=c.createGain(); o.type="sine";
-  o.frequency.setValueAtTime(150,t0); o.frequency.exponentialRampToValueAtTime(55,t0+.12);
-  og.gain.setValueAtTime(.0001,t0); og.gain.exponentialRampToValueAtTime(.55,t0+.006); og.gain.exponentialRampToValueAtTime(.0001,t0+.16);
-  o.connect(og); og.connect(warm); o.start(t0); o.stop(t0+.2);
-  // toque de feltro: sopro curtinho
-  const th=c.createBufferSource(); th.buffer=noiseBuf(c,.05,x=>(Math.random()*2-1)*Math.pow(1-x,4)*.35); th.connect(warm); th.start(t0);
-  // chiadinho de vinil com estalinhos suaves que some devagar
-  const cr=c.createBufferSource(); cr.buffer=noiseBuf(c,.9,x=>{ const env=Math.min(1,x*12)*Math.pow(1-x,1.6); const pop=Math.random()<.0016?(Math.random()<.5?-1:1)*(.25+Math.random()*.35):0; return ((Math.random()*2-1)*.035+pop)*env; });
-  const hp=c.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=500; cr.connect(hp); hp.connect(warm); cr.start(t0+.03);
+  const c=actx(), t0=c.currentTime, out=c.createGain(); out.gain.value=.32;
+  const lp=c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=1600; lp.Q.value=.3; lp.connect(out); out.connect(c.destination);
+  // dois toquinhos macios (a agulha encosta e assenta), bem curtos e abafados
+  [[0,520,1],[.11,610,.45]].forEach(([dt,f,v])=>{
+    const o=c.createOscillator(), g=c.createGain(); o.type="sine";
+    o.frequency.setValueAtTime(f*1.25,t0+dt); o.frequency.exponentialRampToValueAtTime(f,t0+dt+.02);
+    g.gain.setValueAtTime(.0001,t0+dt); g.gain.exponentialRampToValueAtTime(.5*v,t0+dt+.003); g.gain.exponentialRampToValueAtTime(.0001,t0+dt+.07);
+    o.connect(g); g.connect(lp); o.start(t0+dt); o.stop(t0+dt+.09);
+    const n=c.createBufferSource(); n.buffer=noiseBuf(c,.018,x=>(Math.random()*2-1)*Math.pow(1-x,5)*.6*v);
+    const bp=c.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=1100; bp.Q.value=1.2; n.connect(bp); bp.connect(lp); n.start(t0+dt); });
 }catch(e){} }
 function clipSound(){ try{
-  const c=actx(), t0=c.currentTime, out=c.createGain(); out.gain.value=.8; out.connect(c.destination);
+  const c=actx(), t0=c.currentTime, out=c.createGain(); out.gain.value=.42; out.connect(c.destination);
   // mola do prendedor: "tlec" metálico abafado + "toc" no papel
   [[0,3100,.7],[.085,2300,.45]].forEach(([dt,f,v])=>{
     const s=c.createBufferSource(); s.buffer=noiseBuf(c,.03,x=>(Math.random()*2-1)*Math.pow(1-x,8));
