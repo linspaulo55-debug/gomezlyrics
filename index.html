@@ -16,6 +16,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;min-height:100vh;background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(231,176,126,.16),transparent 70%),var(--bg)}
 main{max-width:620px;margin:0 auto;padding:22px 18px 44px;text-align:center}
+main:has(.card.dle){max-width:820px}main:has(.card.dle) .card.dle{transition:none}
 header{display:grid;justify-items:center;gap:8px}
 .key{width:36px;height:58px;filter:drop-shadow(0 0 22px rgba(231,176,126,.45))}
 h1{font:500 46px/1 "Cormorant Garamond",serif;margin:0;letter-spacing:-.01em}
@@ -134,7 +135,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .hard input:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
 .hard[hidden]{display:none}
 /* ---------- modo Ouvir: o card vira um toca-discos ---------- */
-.card.au,.card.ly{padding:22px 22px 22px;border-radius:20px;border:0;margin-bottom:8px;
+.card.au,.card.ly,.card.dle{padding:22px 22px 22px;border-radius:20px;border:0;margin-bottom:8px;
   background:linear-gradient(180deg,rgba(255,232,205,.08),transparent 35%,rgba(0,0,0,.28)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.42 0.012' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 0 0.02 0.9 0 0 0 -0.28'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(90deg,#3a2316,#4b2d1b 22%,#3f2618 47%,#4e301e 73%,#392215);
   box-shadow:inset 0 1px 0 rgba(255,228,196,.18),inset 0 -2px 0 rgba(0,0,0,.35),0 8px 0 #1f130c,0 9px 0 #120b07,0 30px 60px rgba(0,0,0,.6)}
 .deck{position:relative;display:flex;justify-content:center;padding:12px 0 26px}
@@ -173,12 +174,36 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .panel .dots{margin:20px 0 24px}
 .panel .msg{margin-top:0}
 @media(max-width:480px){.card.au{padding:16px 14px 16px}.vwrap{width:184px;height:184px;transform:translateX(-24px)}.arm{right:-62px;width:56px;height:144px}.ctrl{right:0;bottom:14px;gap:7px}.knob{width:28px;height:28px}.panel{padding:20px 14px 16px}}
+/* ---------- Gomezdle ---------- */
+.card.dle .panel{margin-top:16px;--pbg:#110d0b}
+.dhint{margin:0 0 14px;text-align:center;color:var(--mute);font-size:14px;line-height:1.45}
+.dgrid{margin:20px 0 0;overflow-x:auto;padding:0 0 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.drow{display:grid;grid-template-columns:96px repeat(8,64px);gap:6px;width:max-content;margin:0 auto 6px}
+.dhead div:first-child{position:sticky;left:0;z-index:2;background:var(--pbg)}
+.dswipe{display:none;margin:8px 0 0;text-align:center;color:var(--dim);font-size:12px}.dgrid.ov+.dswipe{display:block}
+.dhead div{font:600 9.5px/1.15 Figtree,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,228,196,.55);text-align:center;padding:0 2px 4px;align-self:end}
+.dt{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:58px;padding:6px 4px;border-radius:9px;text-align:center;font:600 12.5px/1.15 Figtree,sans-serif;color:#fff;overflow:hidden;word-break:break-word;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 4px rgba(0,0,0,.35)}
+.dt.song::before{content:"";position:absolute;inset:0;border-radius:9px;background:#2a211b;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);z-index:-1}
+.dt.song{position:sticky;left:0;z-index:2;overflow:visible;border-radius:0;box-shadow:10px 0 10px -8px rgba(0,0,0,.85),0 -6px 0 var(--pbg),0 6px 0 var(--pbg);background:var(--pbg);color:var(--ink);font:500 15px/1.15 "Cormorant Garamond",serif;font-style:italic}
+.dt.al{font-size:10.5px}
+.dt.g{background:linear-gradient(180deg,#3b9a62,#2c7a4c)}
+.dt.o{background:linear-gradient(180deg,#d8973f,#b8782a)}
+.dt.r{background:linear-gradient(180deg,#a83a3a,#842a2a)}
+.dt i{display:block;font-style:normal;font-size:15px;line-height:1;margin-top:3px;opacity:.95}
+.drow.new .dt{animation:dflip .5s cubic-bezier(.3,.7,.4,1) backwards}
+@keyframes dflip{0%{transform:rotateX(90deg);filter:brightness(1.6)}100%{transform:none}}
+.dleg{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:14px 0 0;color:var(--mute);font-size:12px}
+.dleg span{display:inline-flex;align-items:center;gap:6px}.dleg b{width:12px;height:12px;border-radius:3px;display:inline-block}
+.dleg .g{background:#2f8352}.dleg .o{background:#c4832f}.dleg .r{background:#942f2f}
+.dnote{margin:6px 0 0;text-align:center;color:var(--dim);font-size:11.5px;line-height:1.4}
+@media(max-width:480px){.card.dle{padding:16px 14px 16px}.card.dle .panel{padding-left:12px;padding-right:12px}.drow{grid-template-columns:80px repeat(8,54px);gap:5px}.dt{min-height:52px;font-size:11.5px}.dt.al{font-size:9.5px}.dt.song{font-size:13.5px}.seg button{padding:8px 14px}}
+@media(prefers-reduced-motion:reduce){.drow.new .dt{animation:none}}
 @media(prefers-reduced-motion:reduce){.clipb,.knob,.arm .glint{animation:none!important}.vinyl{animation:none}.arm{transition:none}}
 /* ---------- modo Letra: o card vira a capa de um disco ---------- */
 .vbar{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:16px;font:600 10.5px/1.2 Figtree,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,228,196,.5);text-shadow:0 1px 0 rgba(0,0,0,.55)}
 .vbar .lnk{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--glow);text-decoration:none;min-height:0;padding:4px 0}
 .vbar .lnk:hover{color:var(--ink)}
-.card.au .vbar,.card.ly .vbar{margin:0 2px}
+.card.au .vbar,.card.ly .vbar,.card.dle .vbar{margin:0 2px}
 .sheet{position:relative;margin:24px 4px 24px;padding:30px 26px 22px;border-radius:3px;color:#2b1f18;transform:rotate(-.35deg);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .32 0'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .09' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .25 0 0 0 .13 0'/%3E%3C/filter%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='4' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .5 0 0 0 0 .34 0 0 -.9 0 .22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23m%29'/%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3Crect width='100%25' height='100%25' filter='url%28%23g%29'/%3E%3C/svg%3E"),radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(150,112,64,.2)),linear-gradient(180deg,#fcf8ef,#f4ecdc);
   box-shadow:inset 0 0 0 1px rgba(120,90,60,.12),0 2px 3px rgba(0,0,0,.35),0 14px 28px rgba(0,0,0,.45)}
@@ -211,7 +236,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 <main>
   <header><svg class="key" viewBox="0 0 46 74" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d2a8"/><stop offset="1" stop-color="#c9724f"/></linearGradient></defs><path fill="url(#kg)" d="M23 0a19 19 0 0 1 9.6 35.4L40 74H6l7.4-38.6A19 19 0 0 1 23 0z"/></svg><h1>Gomez <i>Lyrics</i></h1></header>
   <p class="sub" id="sub"></p>
-  <div class="modes"><div class="seg" role="group" aria-label="Mode"><button type="button" id="m-letra">Lyrics</button><button type="button" id="m-ouvir">Listen</button></div><label class="hard" id="hardw"><input type="checkbox" id="hard"> Hard</label></div>
+  <div class="modes"><div class="seg" role="group" aria-label="Mode"><button type="button" id="m-letra">Lyrics</button><button type="button" id="m-ouvir">Listen</button><button type="button" id="m-dle">Gomezdle</button></div><label class="hard" id="hardw"><input type="checkbox" id="hard"> Hard</label></div>
   <div class="card" id="game"><p>Loading…</p></div>
   <div class="rep"><button type="button" class="lnk" id="rbtn"></button></div>
   <div class="stats" id="stats"></div>
@@ -344,6 +369,7 @@ const key = ()=> (G?G.daily:view==="daily") ? "d-"+mode : mode==="letra" ? "letr
 const st = ()=> ALL[key()] || (ALL[key()]={played:0,won:0,streak:0,best:0});
 const save = ()=>{try{localStorage.setItem("gomezlyrics",JSON.stringify(ALL))}catch(e){}};
 const drawStats = ()=>{
+  if(mode==="dle") return dleStats();
   const d = view==="daily", k = d ? "d-"+mode : (mode==="letra" ? "letra" : hard ? "hard" : "ouvir");
   const S = ALL[k] || {played:0,won:0,streak:0,best:0};
   const streak = d && S.lastWin!=null && S.lastWin < today()-1 ? 0 : S.streak;
@@ -358,7 +384,8 @@ const fmt = n => (lang==="en"?String(n):String(n).replace(".",","))+"s";
 function drawModes(){
   $("m-letra").setAttribute("aria-pressed", mode==="letra");
   $("m-ouvir").setAttribute("aria-pressed", mode==="ouvir");
-  $("game").classList.toggle("au", mode==="ouvir"); $("game").classList.toggle("ly", mode!=="ouvir");
+  $("m-dle").setAttribute("aria-pressed", mode==="dle");
+  $("game").classList.toggle("au", mode==="ouvir"); $("game").classList.toggle("ly", mode==="letra"); $("game").classList.toggle("dle", mode==="dle");
   $("hardw").hidden = mode!=="ouvir"; $("hard").checked = isHard();
   drawLotd();
   try{localStorage.setItem("gomezlyrics-mode",JSON.stringify({mode,hard,view}))}catch(e){}
@@ -377,6 +404,7 @@ function keep(){
 const dailyDone = m => { const g=GAMES["d-"+m]; return !!(g&&g.done&&g.day===today()); };
 function resume(){
   stopAudio();
+  if(mode==="dle"){ G=null; view="daily"; dleRender(); return; }
   if(view==="endless" && !dailyDone(mode)){ view="daily"; drawModes(); }
   const g = GAMES[(view==="daily"?"d-":"")+mode];
   const ok = g && g.song && (mode==="ouvir")===!!g.audioMode && (view==="daily" ? g.day===today() : !g.done);
@@ -821,6 +849,7 @@ function openContact(report){
 
 function drawView(){
   const v=$("vbar"); if(!v) return;
+  if(mode==="dle"){ v.innerHTML=`<span>Gomezdle · ${dstr(today())}</span>`; return; }
   if(view==="daily") v.innerHTML = `<span>${T("day_label",today())}</span>${dailyDone(mode)?`<button type="button" class="lnk" id="v-go">${T("go_endless")}</button>`:""}`;
   else v.innerHTML = `<span>${T("endless")}</span><button type="button" class="lnk" id="v-go">${T("back_daily")}</button>`;
   const b=$("v-go"); if(b) b.onclick=()=>{ view = view==="daily"?"endless":"daily"; drawModes(); resume(); };
@@ -830,6 +859,7 @@ function tick(){
   clearTimeout(cdT); const el=$("cd"); if(!el) return;
   const now=new Date(), nx=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1), ms=nx-now;
   if(G&&G.daily&&G.day!==today()){ resume(); return; }
+  if(mode==="dle"&&DL.day!==today()){ dleRender(); return; }
   const s=Math.ceil(ms/1000), p=n=>String(n).padStart(2,"0");
   el.innerHTML = T("next_in",`${p(Math.floor(s/3600))}:${p(Math.floor(s/60)%60)}:${p(s%60)}`);
   cdT=setTimeout(tick, 1000-(Date.now()%1000)+5);
@@ -842,10 +872,93 @@ function share(){
   else if(navigator.clipboard) navigator.clipboard.writeText(txt).then(ok,()=>prompt("",txt));
   else prompt("",txt);
 }
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden && view==="daily" && G && G.daily && G.day!==today()) resume(); });
+/* ---------- Gomezdle: chuta músicas e compara categorias com a música do dia ---------- */
+// [álbum, ano, feat, pico Billboard Hot 100 (0 = não entrou), single, idioma, duração (s), nº da faixa (0 = fora de álbum)]
+const DLE = {"Kiss & Tell":["Kiss & Tell",2009,0,0,0,"en",197,1],"I Won't Apologize":["Kiss & Tell",2009,0,0,0,"en",186,2],"Falling Down":["Kiss & Tell",2009,0,82,1,"en",185,3],"I Promise You":["Kiss & Tell",2009,0,0,0,"en",200,4],"Crush":["Kiss & Tell",2009,0,0,0,"en",199,5],"Naturally":["Kiss & Tell",2009,0,29,1,"en",202,6],"I Don't Miss You at All":["Kiss & Tell",2009,0,0,0,"en",220,10],"More":["Kiss & Tell",2009,0,0,0,"en",210,8],"As a Blonde":["Kiss & Tell",2009,0,0,0,"en",167,9],"The Way I Loved You":["Kiss & Tell",2009,0,0,0,"en",213,7],"I Got U":["Kiss & Tell",2009,0,0,0,"en",214,12],"Stop & Erase":["Kiss & Tell",2009,0,0,0,"en",172,11],"Tell Me Something I Don't Know":["Kiss & Tell",2008,0,58,1,"en",175,13],"Round & Round":["A Year Without Rain",2010,0,24,1,"en",186,1],"A Year Without Rain":["A Year Without Rain",2010,0,35,1,"en",234,2],"Rock God":["A Year Without Rain",2010,0,0,0,"en",188,4],"Off the Chain":["A Year Without Rain",2010,0,0,0,"en",243,5],"Spotlight":["A Year Without Rain",2010,0,0,0,"en",211,8],"Intuition":["A Year Without Rain",2010,1,0,0,"en",179,7],"Ghost of You":["A Year Without Rain",2010,0,0,0,"en",203,9],"Summer's Not Hot":["A Year Without Rain",2010,0,0,0,"en",185,6],"Sick of You":["A Year Without Rain",2010,0,0,0,"en",203,10],"Live Like There's No Tomorrow":["A Year Without Rain",2010,0,0,0,"en",247,11],"Love You Like a Love Song":["When the Sun Goes Down",2011,0,22,1,"en",188,1],"Bang Bang Bang":["When the Sun Goes Down",2011,0,94,0,"en",195,2],"Who Says":["When the Sun Goes Down",2011,0,21,1,"en",196,3],"Hit the Lights":["When the Sun Goes Down",2011,0,0,1,"en",194,5],"Whiplash":["When the Sun Goes Down",2011,0,0,0,"en",220,6],"When the Sun Goes Down":["When the Sun Goes Down",2011,0,0,0,"en",196,7],"We Own the Night":["When the Sun Goes Down",2011,1,0,0,"en",227,4],"My Dilemma":["When the Sun Goes Down",2011,0,0,0,"en",190,8],"Outlaw":["When the Sun Goes Down",2011,0,0,0,"en",202,10],"That's More Like It":["When the Sun Goes Down",2011,0,0,0,"en",189,9],"Middle of Nowhere":["When the Sun Goes Down",2011,0,0,0,"en",207,11],"Birthday":["Stars Dance",2013,0,0,0,"en",201,1],"Slow Down":["Stars Dance",2013,0,27,1,"en",210,2],"Stars Dance":["Stars Dance",2013,0,0,0,"en",217,3],"Like a Champion":["Stars Dance",2013,0,0,0,"en",176,4],"Come & Get It":["Stars Dance",2013,0,6,1,"en",231,5],"Forget Forever":["Stars Dance",2013,0,0,0,"en",251,6],"Save the Day":["Stars Dance",2013,0,0,0,"en",232,7],"B.E.A.T.":["Stars Dance",2013,0,0,0,"en",184,8],"Write Your Name":["Stars Dance",2013,0,0,0,"en",196,9],"Undercover":["Stars Dance",2013,0,0,0,"en",233,10],"Love Will Remember":["Stars Dance",2013,0,0,0,"en",210,11],"Lover in Me":["Stars Dance",2013,0,0,0,"en",209,14],"Nobody Does It Like You":["Stars Dance",2013,0,0,0,"en",236,12],"Music Feels Better":["Stars Dance",2013,0,0,0,"en",190,13],"The Heart Wants What It Wants":["For You",2014,0,6,1,"en",227,1],"Bidi Bidi Bom Bom":["For You",2012,1,0,0,"es",253,13],"Do It":["For You",2014,0,0,0,"en",160,15],"Revival":["Revival",2015,0,0,0,"en",246,1],"Kill Em with Kindness":["Revival",2015,0,39,1,"en",217,2],"Hands to Myself":["Revival",2015,0,7,1,"en",200,3],"Same Old Love":["Revival",2015,0,5,1,"en",229,4],"Sober":["Revival",2015,0,0,0,"en",194,5],"Good for You":["Revival",2015,1,5,1,"en",221,6],"Camouflage":["Revival",2015,0,0,0,"en",249,7],"Me & the Rhythm":["Revival",2015,0,0,0,"en",213,8],"Survivors":["Revival",2015,0,0,0,"en",221,9],"Body Heat":["Revival",2015,0,0,0,"en",207,10],"Rise":["Revival",2015,0,0,0,"en",167,11],"Me & My Girls":["Revival",2015,0,0,0,"en",210,12],"Nobody":["Revival",2015,0,0,0,"en",217,13],"Perfect":["Revival",2015,0,0,0,"en",242,14],"Outta My Hands (Loco)":["Revival",2015,0,0,0,"en",212,15],"Cologne":["Revival",2015,0,0,0,"en",233,16],"Rare":["Rare",2020,0,30,1,"en",220,1],"Dance Again":["Rare",2020,0,0,0,"en",170,2],"Look at Her Now":["Rare",2019,0,27,0,"en",162,3],"Lose You to Love Me":["Rare",2019,0,1,1,"en",206,4],"Ring":["Rare",2020,0,0,0,"en",148,5],"Vulnerable":["Rare",2020,0,0,0,"en",192,6],"People You Know":["Rare",2020,0,0,0,"en",194,7],"Let Me Get Me":["Rare",2020,0,0,0,"en",189,8],"Crowded Room":["Rare",2020,1,0,0,"en",186,9],"Kinda Crazy":["Rare",2020,0,0,0,"en",212,10],"Fun":["Rare",2020,0,0,0,"en",189,11],"Cut You Off":["Rare",2020,0,0,0,"en",182,12],"A Sweeter Place":["Rare",2020,1,0,0,"en",263,13],"Boyfriend":["Rare",2020,0,59,1,"en",161,1],"Souvenir":["Rare",2020,0,0,0,"en",161,4],"She":["Rare",2020,0,0,0,"en",172,6],"Feel Me":["Rare",2020,0,98,0,"en",226,17],"De Una Vez":["Revelación",2021,0,92,1,"es",156,1],"Buscando Amor":["Revelación",2021,0,0,0,"es",188,2],"Baila Conmigo":["Revelación",2021,1,74,1,"es",186,3],"Dámelo To'":["Revelación",2021,1,0,0,"es",184,4],"Vicio":["Revelación",2021,0,0,0,"es",160,5],"Adiós":["Revelación",2021,0,0,0,"es",130,6],"Selfish Love":["Revelación",2021,1,0,1,"mix",168,7],"Call Me When You Break Up":["I Said I Love You First",2025,1,46,1,"en",126,3],"Bluest Flame":["I Said I Love You First",2025,0,0,0,"en",162,8],"Scared of Loving You":["I Said I Love You First",2025,0,0,0,"en",110,14],"Younger and Hotter Than Me":["I Said I Love You First",2025,0,0,0,"en",189,2],"Sunset Blvd":["I Said I Love You First",2025,0,97,1,"en",167,6],"I Said I Love You First":["I Said I Love You First",2025,0,0,0,"en",44,1],"How Does It Feel to Be Forgotten":["I Said I Love You First",2025,0,71,0,"en",161,9],"Talk":["I Said I Love You First",2025,0,0,0,"en",132,16],"Don't Take It Personally":["I Said I Love You First",2025,0,0,0,"en",154,13],"Do You Wanna Be Perfect":["I Said I Love You First",2025,0,0,0,"en",37,10],"Cowboy":["I Said I Love You First",2025,0,0,0,"en",184,7],"Don't Wanna Cry":["I Said I Love You First",2025,0,0,0,"en",207,5],"You Said You Were Sorry":["I Said I Love You First",2025,0,0,0,"en",179,11],"Ojos Tristes":["I Said I Love You First",2025,1,56,1,"es",201,4],"Magic":["Disney",2009,0,61,0,"en",169,0],"Everything Is Not What It Seems":["Disney",2009,0,0,0,"en",219,0],"Fly to Your Heart":["Disney",2008,0,0,0,"en",191,0],"Cruella de Vil":["Disney",2008,0,0,0,"en",201,0],"Trust in Me":["Disney",2010,0,0,0,"en",204,0],"Shake It Up":["Disney",2010,0,0,0,"en",180,0],"Winter Wonderland":["Disney",2009,0,0,0,"en",125,0],"New Classic":["Disney",2008,1,0,0,"en",188,0],"One and the Same":["Disney",2009,1,82,0,"en",180,0],"Send It On":["Disney",2009,1,20,1,"en",206,0],"Whoa Oh! (Me vs. Everyone)":["Disney",2009,1,0,0,"en",209,0],"Back to You":["Single",2018,0,18,1,"en",210,0],"Bad Liar":["Single",2017,0,20,1,"en",214,0],"Fetish":["Single",2017,1,27,1,"en",186,0],"Wolves":["Single",2017,1,20,1,"en",197,0],"Single Soon":["Single",2023,0,19,1,"en",171,0],"My Mind & Me":["Single",2022,0,83,1,"en",147,0],"Love On":["Single",2024,0,56,1,"en",181,0],"999":["Single",2021,1,0,1,"es",224,0],"Magical":["Single",2009,0,0,0,"en",174,0],"We Don't Talk Anymore":["Feat",2016,1,9,1,"en",217,0],"I Want You to Know":["Feat",2015,1,17,1,"en",239,0],"Taki Taki":["Feat",2018,1,11,1,"mix",212,0],"Ice Cream":["Feat",2020,1,13,1,"en",176,0],"Anxiety":["Feat",2019,1,0,1,"en",210,0],"Trust Nobody":["Feat",2016,1,0,1,"en",218,0],"Calm Down":["Feat",2022,1,3,1,"en",239,0],"It Ain't Me":["Feat",2017,1,10,1,"en",220,0],"Más":["For You",2014,0,0,0,"es",210,12]};
+const DT = {
+  en:{hint:"Guess today's song. Each guess shows how close every detail is.",cols:["Song","Album","Year","Feat","Billboard","Single","Language","Length","Track"],yes:"Yes",no:"No",nc:"—",
+      g:"Right",o:"Close",r:"Wrong",note:"↑↓ the daily song's value is higher/lower. Billboard: ↑ peaked higher on the Hot 100. Close: ±1 year, ±10 positions, ±10s, ±1 track.",
+      won:n=>`Got it in ${n} ${n===1?"try":"tries"}`,played:"Played",streak:"Streak",best:"Best",avg:"Avg. tries",title:"Gomezdle stats",ph:"Type a song…",swipe:"Swipe sideways to see every category →",lg:{en:"EN",es:"ES",mix:"EN+ES"}},
+  es:{hint:"Adivina la canción del día. Cada intento muestra qué tan cerca está cada dato.",cols:["Canción","Álbum","Año","Feat","Billboard","Single","Idioma","Duración","Pista"],yes:"Sí",no:"No",nc:"—",
+      g:"Correcto",o:"Cerca",r:"Incorrecto",note:"↑↓ el valor de la canción del día es mayor/menor. Billboard: ↑ llegó más alto en el Hot 100. Cerca: ±1 año, ±10 puestos, ±10s, ±1 pista.",
+      won:n=>`La adivinaste en ${n} ${n===1?"intento":"intentos"}`,played:"Jugadas",streak:"Racha",best:"Mejor",avg:"Prom. intentos",title:"Estadísticas de Gomezdle",ph:"Escribe una canción…",swipe:"Desliza hacia el lado para ver todas las categorías →",lg:{en:"EN",es:"ES",mix:"EN+ES"}},
+  pt:{hint:"Adivinhe a música do dia. Cada chute mostra o quão perto está cada informação.",cols:["Música","Álbum","Ano","Feat","Billboard","Single","Idioma","Duração","Faixa"],yes:"Sim",no:"Não",nc:"—",
+      g:"Certo",o:"Perto",r:"Errado",note:"↑↓ o valor da música do dia é maior/menor. Billboard: ↑ chegou mais alto na Hot 100. Perto: ±1 ano, ±10 posições, ±10s, ±1 faixa.",
+      won:n=>`Acertou em ${n} ${n===1?"chute":"chutes"}`,played:"Jogos",streak:"Sequência",best:"Melhor",avg:"Média de chutes",title:"Estatísticas do Gomezdle",ph:"Digite uma música…",swipe:"Arraste para o lado para ver todas as categorias →",lg:{en:"EN",es:"ES",mix:"EN+ES"}}
+};
+const dT = k => (DT[lang]||DT.en)[k];
+const DLE_T = Object.keys(DLE);
+let DL = {}; try{ DL = JSON.parse(localStorage.getItem("gomezlyrics-dle")||"{}")||{}; }catch(e){ DL={}; }
+const dleAnswer = d => { const o=order("dle"); const pool=SONGS.filter(x=>DLE[x.t]); return pool[o[d%o.length]%pool.length].t; };
+function dleSave(){ try{ localStorage.setItem("gomezlyrics-dle",JSON.stringify(DL)); }catch(e){} }
+const mmss = s => Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function dleCells(t, ans){
+  const a=DLE[t], b=DLE[ans], out=[];
+  const num=(x,y,close,show,inv)=>{ if(x===y) return ["g",show(x),""]; const c = Math.abs(x-y)<=close ? "o":"r"; const up = inv ? y<x : y>x; return [c,show(x),up?"↑":"↓"]; };
+  out.push([a[0]===b[0]?"g":"r", a[0]==="Single"?"Single":a[0], "", "al"]);
+  out.push(num(a[1],b[1],1,v=>v));
+  out.push([a[2]===b[2]?"g":"r", a[2]?dT("yes"):dT("no"), ""]);
+  { const x=a[3]||101, y=b[3]||101; if(x===y) out.push(["g",a[3]?"#"+a[3]:dT("nc"),""]); else out.push([Math.abs(x-y)<=10?"o":"r", a[3]?"#"+a[3]:dT("nc"), y<x?"↑":"↓"]); }
+  out.push([a[4]===b[4]?"g":"r", a[4]?dT("yes"):dT("no"), ""]);
+  out.push([a[5]===b[5]?"g":(a[5]==="mix"||b[5]==="mix")?"o":"r", dT("lg")[a[5]], ""]);
+  out.push(num(a[6],b[6],10,mmss));
+  if(!a[7]||!b[7]) out.push([a[7]===b[7]?"g":"r", a[7]?"#"+a[7]:dT("nc"), ""]); else out.push(num(a[7],b[7],1,v=>"#"+v));
+  return out;
+}
+function dleRow(t, ans, isNew){
+  return `<div class="drow${isNew?" new":""}"><div class="dt song">${esc(t)}</div>${dleCells(t,ans).map(([c,v,ar,x],i)=>`<div class="dt ${c} ${x||""}" style="animation-delay:${(i+1)*.09}s">${esc(v)}${ar?`<i>${ar}</i>`:""}</div>`).join("")}</div>`;
+}
+function dleRender(fresh){
+  const d=today(); if(DL.day!==d){ DL={day:d,g:[],done:false}; dleSave(); }
+  const ans=dleAnswer(d), el=$("game");
+  el.classList.remove("au","ly"); el.classList.add("dle");
+  const s=SONGS.find(x=>x.t===ans)||{t:ans,a:"Selena Gomez"};
+  const head=`<div class="drow dhead">${dT("cols").map(c=>`<div>${esc(c)}</div>`).join("")}</div>`;
+  const rows=DL.g.slice().reverse().map((t,i)=>dleRow(t,ans,fresh&&i===0)).join("");
+  const doneH = DL.done ? `<p class="msg">${dT("won")(DL.g.length)}<b>${esc(ans)}</b><span>${esc(s.a)}${s.al&&s.al!=="Singles"&&s.al!=="Feat"?` · ${esc(s.al)}`:""}</span></p><div class="row"><button id="share">${T("share")}</button></div><p class="small cd" id="cd"></p>` : "";
+  const formH = DL.done ? "" : `<p class="dhint">${dT("hint")}</p><form id="f" autocomplete="off"><input id="g" placeholder="${dT("ph")}" aria-label="${T("guess_aria")}"><button>${T("guess")}</button></form><p class="note" id="note" role="status"></p><ul class="sug" id="sug"></ul>`;
+  const leg = `<div class="dleg"><span><b class="g"></b>${dT("g")}</span><span><b class="o"></b>${dT("o")}</span><span><b class="r"></b>${dT("r")}</span></div><p class="dnote">${dT("note")}</p>`;
+  el.innerHTML = `<div class="vbar" id="vbar"></div><div class="panel">${doneH}${formH}${DL.g.length?`<div class="dgrid" id="dgrid">${head}${rows}</div><p class="dswipe">${dT("swipe")}</p>`:""}${leg}</div>`;
+  drawView(); dleStats();
+  const dg=$("dgrid"); if(dg) dg.classList.toggle("ov", dg.scrollWidth>dg.clientWidth+2);
+  if(DL.done){ $("share").onclick=dleShare; tick(); return; }
+  const g=$("g"), sug=$("sug"); let sel=-1, opts=[]; const tried=new Set(DL.g.map(norm));
+  const paint=()=>{ sug.innerHTML=opts.map((t,i)=>`<li class="${i===sel?"on":""}" data-i="${i}">${esc(t)}</li>`).join(""); };
+  g.oninput=()=>{ $("note").textContent=""; const q=norm(g.value); opts=q?DLE_T.filter(t=>norm(t).includes(q)&&!tried.has(norm(t))).slice(0,6):[]; sel=-1; paint(); };
+  g.onkeydown=e=>{ if(!opts.length) return;
+    if(e.key==="ArrowDown"){sel=(sel+1)%opts.length;paint();e.preventDefault()}
+    else if(e.key==="ArrowUp"){sel=(sel-1+opts.length)%opts.length;paint();e.preventDefault()}
+    else if(e.key==="Enter"&&sel>=0){g.value=opts[sel];opts=[];paint();e.preventDefault()} };
+  sug.onclick=e=>{ const li=e.target.closest("li"); if(li){ g.value=opts[+li.dataset.i]; opts=[]; paint(); g.focus(); } };
+  $("f").onsubmit=e=>{ e.preventDefault(); const v=g.value.trim(); if(!v) return;
+    const t=DLE_T.find(t=>norm(t)===norm(v))||(opts.length===1?opts[0]:null);
+    if(!t){ $("note").textContent=T("pick_list"); return; }
+    if(tried.has(norm(t))){ $("note").textContent=T("already"); g.select(); return; }
+    DL.g.push(t);
+    if(norm(t)===norm(ans)){ DL.done=true; const S=ALL.dle||(ALL.dle={played:0,streak:0,best:0,tries:0});
+      if(S.lastDay!==d){ S.lastDay=d; S.played++; S.tries+=DL.g.length; S.streak = S.lastWin===d-1 ? S.streak+1 : 1; S.lastWin=d; S.best=Math.max(S.best,S.streak); save(); } }
+    dleSave(); dleRender(true); };
+  if(!matchMedia("(pointer: coarse)").matches) g.focus();
+}
+function dleStats(){
+  const S=ALL.dle||{played:0,streak:0,best:0,tries:0}, streak = S.lastWin!=null && S.lastWin<today()-1 ? 0 : S.streak;
+  const avg = S.played ? (Math.round(S.tries/S.played*10)/10).toString().replace(".", lang==="en"?".":",") : "–";
+  $("stats").innerHTML = `<p class="sttl">${dT("title")}</p><div class="nums">`+[[dT("played"),S.played],[dT("streak"),streak],[dT("best"),S.best],[dT("avg"),avg]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join("")+`</div>`;
+}
+function dleShare(){
+  const ans=dleAnswer(DL.day), em={g:"🟩",o:"🟧",r:"🟥"};
+  const rows=DL.g.map(t=>dleCells(t,ans).map(c=>em[c[0]]).join("")).join("\n");
+  const txt=`Gomezdle · ${dstr(DL.day)} · ${DL.g.length} ${DL.g.length===1?"🎯":"🎵"}\n${rows}\n${location.href.split(/[?#]/)[0]}`;
+  const ok=()=>{ const b=$("share"); if(b){ b.textContent=T("copied"); setTimeout(()=>{ if($("share")) $("share").textContent=T("share"); },1600); } };
+  if(navigator.share && matchMedia("(pointer: coarse)").matches) navigator.share({text:txt}).catch(()=>{});
+  else if(navigator.clipboard) navigator.clipboard.writeText(txt).then(ok,()=>prompt("",txt));
+  else prompt("",txt);
+}
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) return; if(mode==="dle"){ if(DL.day!==today()) dleRender(); return; } if(view==="daily" && G && G.daily && G.day!==today()) resume(); });
 
 $("m-letra").onclick=()=>{ if(mode!=="letra"){ mode="letra"; drawModes(); resume(); } };
 $("m-ouvir").onclick=()=>{ if(mode!=="ouvir"){ mode="ouvir"; drawModes(); resume(); } };
+$("m-dle").onclick=()=>{ if(mode!=="dle"){ mode="dle"; drawModes(); resume(); } };
 $("hard").onchange=e=>{
   const on=e.target.checked, live=G&&G.audioMode&&!G.done;
   if(!on && live && G.hard){ e.target.checked=true; const n=$("note"); if(n) n.textContent=T("hard_locked"); return; }
@@ -856,7 +969,7 @@ $("langbtn").onclick=e=>{ e.stopPropagation(); const m=$("langmenu"); m.hidden=!
 $("langmenu").onclick=e=>{ const b=e.target.closest("button[data-l]"); if(!b) return;
   lang=b.dataset.l; try{localStorage.setItem("gomezlyrics-lang",lang)}catch(e){}
   $("langmenu").hidden=true; $("langbtn").setAttribute("aria-expanded","false");
-  applyLang(); drawModes(); if(G) render(); };
+  applyLang(); drawModes(); if(mode==="dle") dleRender(); else if(G) render(); };
 document.addEventListener("click",e=>{ if(!e.target.closest(".lang")){ $("langmenu").hidden=true; $("langbtn").setAttribute("aria-expanded","false"); } });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ $("langmenu").hidden=true; $("langbtn").setAttribute("aria-expanded","false"); } });
 applyLang(); drawModes(); resume();
