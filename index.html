@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0c0a09">
-<meta name="claude:search" content="Jogo de adivinhar músicas da Selena Gomez pela letra ou ouvindo trechos curtos, estilo Heardle: a cada erro aparece mais um verso ou mais um segundo de áudio, com modo hard. Visual de carta de amor vintage em papel sépia com vermelho.">
+<meta name="claude:search" content="Jogo de adivinhar músicas da Selena Gomez pela letra ou ouvindo trechos curtos, estilo Heardle: a cada erro aparece mais um verso ou mais um segundo de áudio, com modo hard. Visual escuro com uma fechadura dourada, em inglês, espanhol ou português.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -78,6 +78,14 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .stats b{font:400 26px/1.2 Figtree,sans-serif;color:var(--ink);display:block}
 .small{font-size:13px;color:var(--dim);margin-top:26px}
 .err{color:var(--acc)}
+.lang{position:fixed;top:14px;right:14px;z-index:10}
+.lang svg{width:30px;height:20px;display:block;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+#langbtn{display:grid;place-items:center;width:48px;height:44px;min-height:44px;padding:0;border-radius:12px;background:#120e0c;border:1px solid var(--line)}
+#langbtn:hover{border-color:var(--dim);filter:none}
+.lang ul{position:absolute;right:0;top:52px;list-style:none;margin:0;padding:6px;min-width:170px;background:#120e0c;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.lang ul[hidden]{display:none}
+.lang li button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 12px;border-radius:10px;background:transparent;color:var(--ink);font-weight:400;text-align:start}
+.lang li button:hover,.lang li button[aria-checked=true]{background:var(--line);filter:none}
 .legal{max-width:520px;margin:10px auto 0;font-size:12px;line-height:1.5;color:var(--dim)}
 .legal a{color:var(--mute)}
 .modes{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:-14px 0 26px}
@@ -104,14 +112,15 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 </style>
 </head>
 <body>
+<div class="lang"><button type="button" id="langbtn" aria-haspopup="true" aria-expanded="false"></button><ul id="langmenu" role="menu" hidden></ul></div>
 <main>
   <header><svg class="key" viewBox="0 0 46 74" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d2a8"/><stop offset="1" stop-color="#c9724f"/></linearGradient></defs><path fill="url(#kg)" d="M23 0a19 19 0 0 1 9.6 35.4L40 74H6l7.4-38.6A19 19 0 0 1 23 0z"/></svg><h1>Gomez <i>Lyrics</i></h1></header>
   <p class="sub" id="sub"></p>
-  <div class="modes"><div class="seg" role="group" aria-label="Modo"><button type="button" id="m-letra">Letra</button><button type="button" id="m-ouvir">Ouvir</button></div><label class="hard" id="hardw"><input type="checkbox" id="hard"> Hard</label></div>
-  <div class="card" id="game"><p>Carregando…</p></div>
+  <div class="modes"><div class="seg" role="group" aria-label="Mode"><button type="button" id="m-letra">Lyrics</button><button type="button" id="m-ouvir">Listen</button></div><label class="hard" id="hardw"><input type="checkbox" id="hard"> Hard</label></div>
+  <div class="card" id="game"><p>Loading…</p></div>
   <div class="stats" id="stats"></div>
-  <p class="small">feito com <span style="color:var(--ink)">♥︎</span> por vivi</p>
-  <p class="legal">Feito por fãs, para fãs. Projeto sem fins lucrativos e sem ligação com Selena Gomez, suas gravadoras ou a Disney. Todas as músicas, letras e gravações pertencem aos seus artistas, compositores e detentores de direitos. Nada é hospedado aqui: as letras vêm do <a href="https://lrclib.net">LRCLIB</a> e o áudio, do YouTube e do iTunes. É dono de algum conteúdo e quer que ele seja removido? <a href="https://github.com/linspaulo55-debug/gomezlyrics/issues">Fale com a gente</a>.</p>
+  <p class="small" id="made"></p>
+  <p class="legal" id="legal"></p>
 </main>
 <div id="ytw" aria-hidden="true" style="position:fixed;left:-9999px;top:0;width:200px;height:200px;overflow:hidden;opacity:0;pointer-events:none"><div id="yt"></div></div>
 <script>
@@ -120,6 +129,86 @@ const ALBUMS = [["Kiss & Tell", "Selena Gomez & the Scene", ["Kiss & Tell", "I W
 const FA = {"We Don't Talk Anymore": "Charlie Puth", "I Want You to Know": "Zedd", "Taki Taki": "DJ Snake", "Ice Cream": "BLACKPINK", "Anxiety": "Julia Michaels", "Trust Nobody": "Cashmere Cat", "Calm Down": "Rema", "It Ain't Me": "Kygo", "Selfish Love": "DJ Snake"};
 const SONGS = ALBUMS.flatMap(([al,a,ts])=>ts.map(x=>Array.isArray(x)?{t:x[0],a:x[1],al:al==="Feats"?"Feat":al,f:1}:{t:x,a:FA[x]||a,al,f:FA[x]?1:0}));
 const okArtist = (song,name) => /selena gomez/i.test(name) || norm(name).includes(norm(song.a).slice(0,5));
+const LANGS = {
+ en:{name:"English",
+  sub_letra:"Guess the Selena Gomez song (solo, The Scene, Disney and features) from the lyrics. 5 chances, one more line after each miss.",
+  sub_ouvir:"Guess the Selena Gomez song by ear. Starts with 1s and adds +1s after each miss. 5 chances.",
+  sub_hard:"Hard mode: starts with just 0.5s, then 1s, 2s, 3s and 4s. 5 chances.",
+  m_lyrics:"Lyrics", m_listen:"Listen", m_aria:"Mode", loading:"Loading…",
+  games:"Played", wins:"Wins", streak:"Streak", best:"Best",
+  stop:"Stop", listen_n:n=>`Listen ${n}`, stop_listening:"Stop listening", listen_song:"Play the song", listen_preview:"Play the preview", playing:"Playing",
+  sound_on:"Unmute", sound_off:"Mute",
+  drawing:"Picking a song…", searching:"Finding the song…",
+  err_audio:"Couldn't load the audio (no internet, or iTunes didn't respond).", retry:"Try again",
+  err_lyrics:"Couldn't load the lyrics (no internet, or lrclib.net is down). You can paste some lyrics yourself:",
+  song_name:"Song title", paste:"Paste the lyrics here", play_this:"Play with these",
+  can_listen:n=>`You can listen to <b>${n}</b>`, mid_note:"Couldn't play this one from YouTube, so the clip is from the middle of the song (iTunes preview).",
+  line_hidden:i=>`line ${i} hidden`, won:n=>`Got it in ${n} ${n>1?"tries":"try"}`, lost:"Not this time",
+  next:"Next song", finding_audio:"🎧 finding the audio…", no_audio:"🎧 no audio for this song",
+  ph:"Which song is it?", guess_aria:"Your guess", guess:"Guess", skip:"Skip", skip1:"Skip (+1s)", skipped:"Skipped",
+  pick_list:"Pick a song from the list.", already:"You already guessed that one.", hard_locked:"Hard can only be turned off on the next song.",
+  made:h=>`made with ${h} by vivi`,
+  legal:(l,c)=>`Made by fans, for fans. A non-profit project with no connection to Selena Gomez, her labels or Disney. All songs, lyrics and recordings belong to their artists, songwriters and rights holders. Nothing is hosted here: lyrics come from ${l("LRCLIB")} and audio from YouTube and iTunes. Own some of this content and want it removed? ${c("Get in touch")}.`
+ },
+ es:{name:"Español",
+  sub_letra:"Adivina la canción de Selena Gomez (solista, The Scene, Disney y colaboraciones) por la letra. 5 oportunidades, una línea más con cada error.",
+  sub_ouvir:"Adivina la canción de Selena Gomez escuchándola. Empieza con 1s y suma +1s con cada error. 5 oportunidades.",
+  sub_hard:"Modo difícil: empieza con solo 0,5s, luego 1s, 2s, 3s y 4s. 5 oportunidades.",
+  m_lyrics:"Letra", m_listen:"Escuchar", m_aria:"Modo", loading:"Cargando…",
+  games:"Partidas", wins:"Victorias", streak:"Racha", best:"Récord",
+  stop:"Parar", listen_n:n=>`Escuchar ${n}`, stop_listening:"Dejar de escuchar", listen_song:"Escuchar la canción", listen_preview:"Escuchar el adelanto", playing:"Sonando",
+  sound_on:"Activar sonido", sound_off:"Silenciar",
+  drawing:"Eligiendo una canción…", searching:"Buscando la canción…",
+  err_audio:"No pude cargar el audio (sin internet o iTunes no respondió).", retry:"Intentar de nuevo",
+  err_lyrics:"No pude cargar las letras (sin internet o lrclib.net está caído). Puedes pegar una letra tú misma:",
+  song_name:"Nombre de la canción", paste:"Pega la letra aquí", play_this:"Jugar con esta",
+  can_listen:n=>`Puedes escuchar <b>${n}</b>`, mid_note:"No se pudo reproducir desde YouTube, así que el fragmento es de la mitad de la canción (adelanto de iTunes).",
+  line_hidden:i=>`línea ${i} oculta`, won:n=>`Acertaste en ${n} ${n>1?"intentos":"intento"}`, lost:"Esta vez no",
+  next:"Siguiente canción", finding_audio:"🎧 buscando el audio…", no_audio:"🎧 no hay audio para esta canción",
+  ph:"¿Qué canción es?", guess_aria:"Tu respuesta", guess:"Adivinar", skip:"Saltar", skip1:"Saltar (+1s)", skipped:"Saltada",
+  pick_list:"Elige una canción de la lista.", already:"Ya probaste esa.", hard_locked:"El modo difícil solo se puede quitar en la siguiente canción.",
+  made:h=>`hecho con ${h} por vivi`,
+  legal:(l,c)=>`Hecho por fans, para fans. Proyecto sin fines de lucro y sin relación con Selena Gomez, sus discográficas ni Disney. Todas las canciones, letras y grabaciones pertenecen a sus artistas, compositores y titulares de derechos. Aquí no se aloja nada: las letras vienen de ${l("LRCLIB")} y el audio de YouTube y iTunes. ¿Tienes derechos sobre algún contenido y quieres que lo quitemos? ${c("Escríbenos")}.`
+ },
+ pt:{name:"Português",
+  sub_letra:"Adivinha a música da Selena (solo, The Scene, Disney e feats) pela letra. 5 chances, uma linha nova a cada erro.",
+  sub_ouvir:"Adivinha a música da Selena ouvindo. Começa com 1s e ganha +1s a cada erro. 5 chances.",
+  sub_hard:"Modo hard: começa com só 0,5s, depois 1s, 2s, 3s e 4s. 5 chances.",
+  m_lyrics:"Letra", m_listen:"Ouvir", m_aria:"Modo", loading:"Carregando…",
+  games:"Jogos", wins:"Vitórias", streak:"Sequência", best:"Recorde",
+  stop:"Parar", listen_n:n=>`Ouvir ${n}`, stop_listening:"Parar de ouvir", listen_song:"Ouvir a música", listen_preview:"Ouvir a prévia", playing:"Tocando",
+  sound_on:"Ligar o som", sound_off:"Tirar o som",
+  drawing:"Sorteando uma música…", searching:"Procurando a música…",
+  err_audio:"Não consegui buscar o áudio (sem internet ou o iTunes não respondeu).", retry:"Tentar de novo",
+  err_lyrics:"Não consegui buscar as letras (sem internet ou o lrclib.net está fora). Você pode colar uma letra manualmente:",
+  song_name:"Nome da música", paste:"Cole a letra aqui", play_this:"Jogar com essa",
+  can_listen:n=>`Você pode ouvir <b>${n}</b>`, mid_note:"Não deu pra tocar essa do YouTube, então o trecho é do meio da música (prévia do iTunes).",
+  line_hidden:i=>`linha ${i} escondida`, won:n=>`Acertou em ${n} ${n>1?"tentativas":"tentativa"}`, lost:"Não foi dessa vez",
+  next:"Próxima música", finding_audio:"🎧 procurando o áudio…", no_audio:"🎧 sem áudio pra essa música",
+  ph:"Qual é a música?", guess_aria:"Seu palpite", guess:"Chutar", skip:"Pular", skip1:"Pular (+1s)", skipped:"Pulou",
+  pick_list:"Escolhe uma música da lista.", already:"Você já chutou essa.", hard_locked:"O Hard só pode ser desligado na próxima música.",
+  made:h=>`feito com ${h} por vivi`,
+  legal:(l,c)=>`Feito por fãs, para fãs. Projeto sem fins lucrativos e sem ligação com Selena Gomez, suas gravadoras ou a Disney. Todas as músicas, letras e gravações pertencem aos seus artistas, compositores e detentores de direitos. Nada é hospedado aqui: as letras vêm do ${l("LRCLIB")} e o áudio, do YouTube e do iTunes. É dono de algum conteúdo e quer que ele seja removido? ${c("Fale com a gente")}.`
+ }
+};
+const FLAGS = {
+ en:'<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#b22234"/><path d="M0 2.3h30M0 5.4h30M0 8.5h30M0 11.5h30M0 14.6h30M0 17.7h30" stroke="#fff" stroke-width="1.55"/><rect width="13" height="10.8" fill="#3c3b6e"/></svg>',
+ es:'<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/></svg>',
+ pt:'<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#009c3b"/><path d="M15 2.2 27.6 10 15 17.8 2.4 10z" fill="#ffdf00"/><circle cx="15" cy="10" r="4.4" fill="#002776"/></svg>'
+};
+let lang="en"; try{ const l=localStorage.getItem("gomezlyrics-lang"); if(LANGS[l]) lang=l; }catch(e){}
+const T = (k,...a)=>{ const v=LANGS[lang][k]; return typeof v==="function"?v(...a):v; };
+const SKIP_KEY="\u0001skip";
+const showGuess = w => (w===SKIP_KEY||w==="Pulou") ? T("skipped") : w;
+function applyLang(){
+  document.documentElement.lang = lang==="pt"?"pt-BR":lang;
+  $("m-letra").textContent=T("m_lyrics"); $("m-ouvir").textContent=T("m_listen");
+  document.querySelector(".seg").setAttribute("aria-label",T("m_aria"));
+  $("made").innerHTML=T("made",'<span style="color:var(--ink)">\u2665\ufe0e</span>');
+  $("legal").innerHTML=T("legal",x=>`<a href="https://lrclib.net">${x}</a>`,x=>`<a href="https://github.com/linspaulo55-debug/gomezlyrics/issues">${x}</a>`);
+  $("langbtn").innerHTML=FLAGS[lang]; $("langbtn").setAttribute("aria-label","Language: "+LANGS[lang].name);
+  $("langmenu").innerHTML=Object.keys(LANGS).map(k=>`<li><button type="button" role="menuitemradio" aria-checked="${k===lang}" data-l="${k}">${FLAGS[k]}<span>${LANGS[k].name}</span></button></li>`).join("");
+}
 const MAX = 5;
 const TITLES = [...new Set(SONGS.map(s=>s.t))];
 const XI = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9"/></svg>';
@@ -136,18 +225,16 @@ const isHard = ()=> (G&&G.audioMode&&!G.done) ? !!G.hard : hard;
 const key = ()=> mode==="letra" ? "letra" : ((G&&G.audioMode ? G.hard : hard) ? "hard" : "ouvir");
 const st = ()=> ALL[key()] || (ALL[key()]={played:0,won:0,streak:0,best:0});
 const save = ()=>{try{localStorage.setItem("gomezlyrics",JSON.stringify(ALL))}catch(e){}};
-const drawStats = ()=>{const S=st(); $("stats").innerHTML=[["Jogos",S.played],["Vitórias",S.won],["Sequência",S.streak],["Recorde",S.best]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join("")};
+const drawStats = ()=>{const S=st(); $("stats").innerHTML=[[T("games"),S.played],[T("wins"),S.won],[T("streak"),S.streak],[T("best"),S.best]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join("")};
 const STEPS = h => h ? [.5,1,2,3,4] : [1,2,3,4,5];
 const TOTAL = ()=> STEPS(isHard())[MAX-1];
 const clipSecs = ()=> STEPS(isHard())[Math.min(G.wrong.length,MAX-1)];
-const fmt = n => String(n).replace(".",",")+"s";
+const fmt = n => (lang==="en"?String(n):String(n).replace(".",","))+"s";
 function drawModes(){
   $("m-letra").setAttribute("aria-pressed", mode==="letra");
   $("m-ouvir").setAttribute("aria-pressed", mode==="ouvir");
   $("hardw").hidden = mode!=="ouvir"; $("hard").checked = isHard();
-  $("sub").textContent = mode==="letra"
-    ? "Adivinha a música da Selena (solo, The Scene, Disney e feats) pela letra. 5 chances, uma linha nova a cada erro."
-    : (isHard() ? "Modo hard: começa com só 0,5s, depois 1s, 2s, 3s e 4s. 5 chances." : "Adivinha a música da Selena ouvindo. Começa com 1s e ganha +1s a cada erro. 5 chances.");
+  $("sub").textContent = T(mode==="letra" ? "sub_letra" : isHard() ? "sub_hard" : "sub_ouvir");
   try{localStorage.setItem("gomezlyrics-mode",JSON.stringify({mode,hard}))}catch(e){}
   drawStats();
 }
@@ -256,18 +343,18 @@ function ytFail(){
 function applyVol(){ audio.volume=VOL; audio.muted=MUTED; if(yt){ try{ yt.setVolume(Math.round(VOL*100)); MUTED?yt.mute():yt.unMute(); }catch(e){} } }
 function stopAudio(){ srcPause(); limit=Infinity; }
 
-function syncClip(){ const b=$("cplay"); if(b){ const on=srcPlaying()||loading; b.innerHTML=on?IC.stop:IC.play; b.setAttribute("aria-label", on?"Parar":`Ouvir ${fmt(clipSecs())}`); } }
+function syncClip(){ const b=$("cplay"); if(b){ const on=srcPlaying()||loading; b.innerHTML=on?IC.stop:IC.play; b.setAttribute("aria-label", on?T("stop"):T("listen_n",fmt(clipSecs()))); } }
 function playClip(){ if(!SRC()) return; if(srcPlaying()||loading){ srcPause(); onSrc(); return; } srcPlay(clipSecs()); onSrc(); }
 function syncPlay(){
   const b=$("play"); if(!b||!SRC()) return;
   const on=srcPlaying()||loading;
-  b.innerHTML = on?IC.stop:IC.play; b.setAttribute("aria-label", on?"Parar de ouvir":"Ouvir a música");
-  $("ptxt").textContent = on?"Tocando":(SRC().type==="yt"?"Ouvir a música":"Ouvir a prévia");
+  b.innerHTML = on?IC.stop:IC.play; b.setAttribute("aria-label", on?T("stop_listening"):T("listen_song"));
+  $("ptxt").textContent = on?T("playing"):(SRC().type==="yt"?T("listen_song"):T("listen_preview"));
 }
 function syncVol(){
   const m=$("mute"), v=$("vol"); if(!m) return;
   const off = MUTED || VOL===0;
-  m.innerHTML = off?IC.mute:IC.vol; m.setAttribute("aria-label", off?"Ligar o som":"Tirar o som");
+  m.innerHTML = off?IC.mute:IC.vol; m.setAttribute("aria-label", off?T("sound_on"):T("sound_off"));
   v.style.setProperty("--v", (MUTED?0:VOL*100)+"%");
 }
 for(const ev of ["play","pause","ended","playing"]) audio.addEventListener(ev, ()=>{ if(ev==="ended"||ev==="pause") loading=false; if(SRC()&&SRC().type!=="yt") onSrc(); });
@@ -360,13 +447,13 @@ function pickSong(){
 }
 async function newGame(manual){
   stopAudio();
-  $("game").innerHTML = `<p>Sorteando uma música…</p>`;
+  $("game").innerHTML = `<p>${T("drawing")}</p>`;
   if(manual){ G = {song:manual.song, lines:manual.lines, shown:1, wrong:[], done:false}; loadPreview(); return render(); }
   const my = ++gameId;
   if(mode==="ouvir"){
     for(let n=0;n<10;n++){
       const song = pickSong();
-      $("game").innerHTML = `<p>Procurando a música…</p>`;
+      $("game").innerHTML = `<p>${T("searching")}</p>`;
       const [p, info] = await Promise.all([ytReady(), lrcInfo(song)]); if(my!==gameId) return;
       const id = p && await ytFind(song, info&&info.dur); if(my!==gameId) return;
       // introdução longa: começa 1,5s antes da voz entrar
@@ -375,7 +462,7 @@ async function newGame(manual){
       const u = await itunes(song); if(my!==gameId) return;
       if(u){ G = {song, hard, src:{type:"html",url:u}, preview:true, mid:true, audioMode:true, shown:1, wrong:[], done:false}; return render(); }
     }
-    $("game").innerHTML = `<p class="err">Não consegui buscar o áudio (sem internet ou o iTunes não respondeu).</p><div class="row"><button id="retry">Tentar de novo</button></div>`;
+    $("game").innerHTML = `<p class="err">${T("err_audio")}</p><div class="row"><button id="retry">${T("retry")}</button></div>`;
     $("retry").onclick=()=>newGame(); return;
   }
   for(let n=0;n<8;n++){
@@ -384,9 +471,9 @@ async function newGame(manual){
     const lines = txt && pickLines(txt, song.t);
     if(lines){ G = {song, lines, shown:1, wrong:[], done:false}; loadPreview(); return render(); }
   }
-  $("game").innerHTML = `<p class="err">Não consegui buscar as letras (sem internet ou o lrclib.net está fora). Você pode colar uma letra manualmente:</p>
-  <input id="mt" placeholder="Nome da música" list="all"><textarea id="ml" placeholder="Cole a letra aqui"></textarea>
-  <div class="row"><button id="mgo">Jogar com essa</button><button class="ghost" id="retry">Tentar de novo</button></div>`;
+  $("game").innerHTML = `<p class="err">${T("err_lyrics")}</p>
+  <input id="mt" placeholder="${T("song_name")}" list="all"><textarea id="ml" placeholder="${T("paste")}"></textarea>
+  <div class="row"><button id="mgo">${T("play_this")}</button><button class="ghost" id="retry">${T("retry")}</button></div>`;
   $("retry").onclick=()=>newGame();
   $("mgo").onclick=()=>{const t=$("mt").value.trim(),l=$("ml").value; const lines=pickLines(l,t); if(t&&lines) newGame({song:{t,a:"Selena Gomez"},lines});};
 }
@@ -405,18 +492,18 @@ function render(){
     const total=TOTAL(), secs=clipSecs(), steps=STEPS(isHard());
     top = done ? "" : `<div class="clip"><button type="button" class="pp" id="cplay"></button>
       <div class="cbar"><i class="un" style="width:${secs/total*100}%"></i><i class="pos" id="cpos"></i>${steps.slice(0,-1).map(v=>`<i class="tick" style="left:${v/total*100}%"></i>`).join("")}</div>
-      <p class="csec">Você pode ouvir <b>${fmt(secs)}</b></p>${G.mid?`<p class="small" style="margin:0">Não deu pra tocar essa do YouTube, então o trecho é do meio da música (prévia do iTunes).</p>`:""}</div>`;
+      <p class="csec">${T("can_listen",fmt(secs))}</p>${G.mid?`<p class="small" style="margin:0">${T("mid_note")}</p>`:""}</div>`;
   } else {
     const vis = done ? lines.length : shown;
-    top = `<ul class="lines">${lines.map((l,i)=> i<vis ? `<li class="${i===vis-1&&!done?"new":""}">${esc(l)}</li>` : `<li class="hid" aria-label="linha ${i+1} escondida"></li>`).join("")}</ul>`;
+    top = `<ul class="lines">${lines.map((l,i)=> i<vis ? `<li class="${i===vis-1&&!done?"new":""}">${esc(l)}</li>` : `<li class="hid" aria-label="${T("line_hidden",i+1)}"></li>`).join("")}</ul>`;
   }
   $("game").innerHTML = `
   ${top}
   <div class="dots">${Array.from({length:MAX},(_,i)=>`<span class="${i<wrong.length?"x":(win&&i===wrong.length?"y":"")}">${i<wrong.length?XI:""}</span>`).join("")}</div>
-  ${done ? `<p class="msg">${win?`Acertou em ${wrong.length+1} ${wrong.length?"tentativas":"tentativa"}`:"Não foi dessa vez"}<b>${esc(song.t)}</b><span>${esc(song.a)}${song.al&&song.al!=="Singles"&&song.al!=="Feat"?` · ${esc(song.al)}`:""}</span></p>
-     <div class="row"><button id="again">Próxima música</button></div>${G.preview?`<div class="player"><button type="button" class="pp" id="play"></button><div class="pinfo"><span id="ptxt"></span><div class="bar"><i id="prog"></i></div></div><button type="button" class="ic" id="mute"></button><input type="range" id="vol" min="0" max="1" step="0.05" value="${VOL}" aria-label="Volume"></div>`:G.preview===undefined?`<p class="small">🎧 procurando o áudio…</p>`:`<p class="small">🎧 sem áudio pra essa música</p>`}`
-  : `<form id="f" autocomplete="off"><input id="g" placeholder="Qual é a música?" aria-label="Seu palpite"><button>Chutar</button><button type="button" class="ghost" id="skip">${G.audioMode?"Pular (+1s)":"Pular"}</button></form><p class="note" id="note" role="status"></p><ul class="sug" id="sug"></ul>`}
-  <ul class="hist">${wrong.map(w=>`<li>${XI}${esc(w)}</li>`).join("")}</ul>`;
+  ${done ? `<p class="msg">${win?T("won",wrong.length+1):T("lost")}<b>${esc(song.t)}</b><span>${esc(song.a)}${song.al&&song.al!=="Singles"&&song.al!=="Feat"?` · ${esc(song.al)}`:""}</span></p>
+     <div class="row"><button id="again">${T("next")}</button></div>${G.preview?`<div class="player"><button type="button" class="pp" id="play"></button><div class="pinfo"><span id="ptxt"></span><div class="bar"><i id="prog"></i></div></div><button type="button" class="ic" id="mute"></button><input type="range" id="vol" min="0" max="1" step="0.05" value="${VOL}" aria-label="Volume"></div>`:G.preview===undefined?`<p class="small">${T("finding_audio")}</p>`:`<p class="small">${T("no_audio")}</p>`}`
+  : `<form id="f" autocomplete="off"><input id="g" placeholder="${T("ph")}" aria-label="${T("guess_aria")}"><button>${T("guess")}</button><button type="button" class="ghost" id="skip">${G.audioMode?T("skip1"):T("skip")}</button></form><p class="note" id="note" role="status"></p><ul class="sug" id="sug"></ul>`}
+  <ul class="hist">${wrong.map(w=>`<li>${XI}${esc(showGuess(w))}</li>`).join("")}</ul>`;
   bindPlay();
   const cp=$("cplay"); if(cp){ cp.onclick=playClip; syncClip(); }
   if(done){ $("again").onclick=()=>newGame(); $("again").focus(); return; }
@@ -432,10 +519,10 @@ function render(){
   sug.onclick=e=>{const li=e.target.closest("li"); if(li){g.value=opts[+li.dataset.i]; opts=[]; paint(); g.focus();}};
   $("f").onsubmit=e=>{e.preventDefault(); const v=g.value.trim(); if(!v) return;
     const t = TITLES.find(t=>norm(t)===norm(v)) || (opts.length===1?opts[0]:null);
-    if(!t){ $("note").textContent="Escolhe uma música da lista."; return; }
-    if(tried.has(norm(t))){ $("note").textContent="Você já chutou essa."; g.select(); return; }
+    if(!t){ $("note").textContent=T("pick_list"); return; }
+    if(tried.has(norm(t))){ $("note").textContent=T("already"); g.select(); return; }
     guess(t);};
-  $("skip").onclick=()=>guess("Pulou");
+  $("skip").onclick=()=>guess(SKIP_KEY);
   g.focus();
 }
 
@@ -458,11 +545,18 @@ $("m-letra").onclick=()=>{ if(mode!=="letra"){ mode="letra"; drawModes(); resume
 $("m-ouvir").onclick=()=>{ if(mode!=="ouvir"){ mode="ouvir"; drawModes(); resume(); } };
 $("hard").onchange=e=>{
   const on=e.target.checked, live=G&&G.audioMode&&!G.done;
-  if(!on && live && G.hard){ e.target.checked=true; const n=$("note"); if(n) n.textContent="O Hard só pode ser desligado na próxima música."; return; }
+  if(!on && live && G.hard){ e.target.checked=true; const n=$("note"); if(n) n.textContent=T("hard_locked"); return; }
   hard=on; if(live){ G.hard=on; stopAudio(); }
   drawModes(); if(live) render();
 };
-drawModes(); resume();
+$("langbtn").onclick=e=>{ e.stopPropagation(); const m=$("langmenu"); m.hidden=!m.hidden; $("langbtn").setAttribute("aria-expanded",!m.hidden); };
+$("langmenu").onclick=e=>{ const b=e.target.closest("button[data-l]"); if(!b) return;
+  lang=b.dataset.l; try{localStorage.setItem("gomezlyrics-lang",lang)}catch(e){}
+  $("langmenu").hidden=true; $("langbtn").setAttribute("aria-expanded","false");
+  applyLang(); drawModes(); if(G) render(); };
+document.addEventListener("click",e=>{ if(!e.target.closest(".lang")){ $("langmenu").hidden=true; $("langbtn").setAttribute("aria-expanded","false"); } });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ $("langmenu").hidden=true; $("langbtn").setAttribute("aria-expanded","false"); } });
+applyLang(); drawModes(); resume();
 }
 </script>
 </body>
