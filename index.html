@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gomez Lyrics</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#c2185b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbe9ee,#1c0b14);--card:light-dark(#fff,#2b1220);--ink:light-dark(#2a0f1d,#fbe9ee);--mute:light-dark(#8a5a6e,#c99aae);--acc:light-dark(#c2185b,#ff6fa5);--ok:light-dark(#1f7a4d,#5fd39a);--bad:light-dark(#b3261e,#ff8a80);--line:light-dark(#f1c9d6,#4a2234)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:28px 16px 60px}
+h1{font:400 48px/1.05 "DM Serif Display",serif;margin:0;color:var(--acc)}
+h1 i{color:var(--ink)}
+.sub{color:var(--mute);margin:6px 0 22px}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:18px;font-size:14px;color:var(--mute)}
+.stats b{font-size:22px;color:var(--ink);display:block;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.lines{list-style:none;margin:0;padding:0;font:400 22px/1.35 "DM Serif Display",serif}
+.lines li{padding:10px 0;border-bottom:1px dashed var(--line)}
+.lines li.new{animation:in .35s ease}
+.lines li:last-child{border:0}
+.lines li.hid{color:var(--line);font-family:Outfit,sans-serif;font-size:15px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.lines li{animation:none}}
+.dots{display:flex;gap:6px;margin:18px 0 12px}
+.dots span{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.dots .x{background:var(--bad)}.dots .y{background:var(--ok)}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1 1 220px;font:16px Outfit,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
+button{font:600 16px Outfit,sans-serif;padding:12px 18px;border-radius:12px;border:0;background:var(--acc);color:#fff;cursor:pointer;min-height:46px}
+button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sug{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.sug:empty{display:none}
+.sug li{padding:10px 14px;cursor:pointer}
+.sug li:hover,.sug li.on{background:var(--line)}
+.hist{list-style:none;padding:0;margin:14px 0 0;font-size:15px}
+.hist li{color:var(--bad)}.hist li::before{content:"✗ "}
+.msg{margin-top:16px;font-size:18px}
+.msg b{color:var(--acc)}
+.win{color:var(--ok)}.lose{color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+textarea{width:100%;min-height:160px;font:15px Outfit,sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.small{font-size:13px;color:var(--mute);margin-top:18px}
+.err{color:var(--bad)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Gomez<i>Lyrics</i></h1>
+  <p class="sub">Adivinha a música da Selena (e da The Scene) pela letra. 5 chances, uma linha nova a cada erro.</p>
+  <div class="stats" id="stats"></div>
+  <div class="card" id="game"><p>Carregando…</p></div>
+  <p class="small">As letras são buscadas na hora no lrclib.net. Precisa de internet. Se uma música não for encontrada, o jogo sorteia outra.</p>
+</main>
+<script>
+{
+const SCENE = ["Falling Down","Naturally","Tell Me Something I Don't Know","Round & Round","A Year Without Rain","Who Says","Love You Like a Love Song","Hit the Lights","Off the Chain","Kiss & Tell","The Way I Loved You","Magic","Rock God","Middle of Nowhere","I Won't Apologize","Intuition","Bang Bang Bang","Outlaw","Ghost of You","My Dilemma","Live Like There's No Tomorrow","Spotlight","Summer's Not Hot","More","I Promise You","Sick of You"];
+const SOLO = ["Come & Get It","Slow Down","Stars Dance","Birthday","Like a Champion","Write Your Name","Love Will Remember","Forget Forever","B.E.A.T.","Undercover","Save the Day","The Heart Wants What It Wants","Same Old Love","Good for You","Hands to Myself","Kill Em with Kindness","Me & the Rhythm","Camouflage","Sober","Body Heat","Survivors","Nobody","Perfect","Revival","Bad Liar","Fetish","Wolves","Back to You","It Ain't Me","Lose You to Love Me","Look at Her Now","Rare","Dance Again","Ring","Vulnerable","People You Know","Let Me Get Me","Crowded Room","Kinda Crazy","Fun","Cut You Off","A Sweeter Place","Boyfriend","Feel Me","De Una Vez","Baila Conmigo","Buscando Amor","Dámelo To'","Vicio","Selfish Love","Single Soon","My Mind & Me","Love On","Call Me When You Break Up","Bluest Flame","Sunset Blvd","Younger and Hotter Than Me","Scared of Loving You","Ojos Tristes","Talk"];
+const SONGS = [...SCENE.map(t=>({t,a:"Selena Gomez & the Scene"})),...SOLO.map(t=>({t,a:"Selena Gomez"}))];
+const MAX = 5;
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]/g,"");
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+
+let S; try{S=JSON.parse(localStorage.getItem("gomezlyrics")||"")}catch(e){}
+S = S||{played:0,won:0,streak:0,best:0};
+const save = ()=>{try{localStorage.setItem("gomezlyrics",JSON.stringify(S))}catch(e){}};
+const drawStats = ()=>{$("stats").innerHTML=[["Jogos",S.played],["Vitórias",S.won],["Sequência",S.streak],["Recorde",S.best]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join("")};
+
+let G = null, recent = [];
+const SECS = [1,2,4,7,11];
+const audio = new Audio(); let stopT = null;
+function itunes(song){
+  return new Promise(res=>{
+    const cb = "it"+Date.now()+Math.floor(Math.random()*1e4), sc = document.createElement("script");
+    const end = u=>{delete window[cb]; sc.remove(); res(u||null)};
+    const to = setTimeout(()=>end(null),8000);
+    window[cb] = d=>{clearTimeout(to);
+      const rs=(d.results||[]).filter(x=>x.previewUrl&&/selena/i.test(x.artistName));
+      const k=norm(song.t); const hit=rs.find(x=>norm(x.trackName)===k)||rs.find(x=>norm(x.trackName).startsWith(k))||rs.find(x=>norm(x.trackName).includes(k));
+      end(hit&&hit.previewUrl)};
+    sc.onerror=()=>{clearTimeout(to);end(null)};
+    sc.src=`https://itunes.apple.com/search?term=${encodeURIComponent("selena gomez "+song.t)}&entity=song&limit=25&country=BR&callback=${cb}`;
+    document.body.appendChild(sc);
+  });
+}
+function stopAudio(){ clearTimeout(stopT); audio.pause(); }
+function playClip(secs){
+  if(!G||!G.preview) return;
+  clearTimeout(stopT);
+  if(audio.src!==G.preview) audio.src=G.preview;
+  audio.currentTime=0; audio.play().catch(()=>{});
+  if(secs) stopT=setTimeout(()=>audio.pause(), secs*1000);
+}
+function loadPreview(){ const g=G; g.preview=undefined; itunes(g.song).then(u=>{ if(G===g){ g.preview=u; if(g.done) render(); else { const pa=$("pa"); if(pa){ pa.outerHTML=playBtn(); bindPlay(); } } } }); }
+
+async function fetchLyrics(song){
+  const tries = [
+    `https://lrclib.net/api/get?artist_name=${encodeURIComponent(song.a)}&track_name=${encodeURIComponent(song.t)}`,
+    `https://lrclib.net/api/get?artist_name=Selena%20Gomez&track_name=${encodeURIComponent(song.t)}`,
+    `https://lrclib.net/api/search?track_name=${encodeURIComponent(song.t)}&artist_name=Selena%20Gomez`
+  ];
+  for(const u of tries){
+    try{
+      const r = await fetch(u); if(!r.ok) continue;
+      let d = await r.json(); if(Array.isArray(d)) d = d.find(x=>x.plainLyrics && /selena/i.test(x.artistName)&&norm(x.trackName).startsWith(norm(song.t).slice(0,6)));
+      if(d && d.plainLyrics) return d.plainLyrics;
+    }catch(e){}
+  }
+  return null;
+}
+
+function pickLines(text, title){
+  const all = text.split(/\r?\n/).map(l=>l.replace(/\[.*?\]/g,"").trim()).filter(l=>l.length>3);
+  const lines = []; for(const l of all) if(lines[lines.length-1]!==l) lines.push(l);
+  if(lines.length < MAX) return null;
+  const tn = norm(title);
+  const has = l => tn.length>3 && norm(l).includes(tn);
+  // prefer a start where the first line doesn't give away the title
+  const starts = []; for(let i=0;i<=lines.length-MAX;i++) if(!has(lines[i])) starts.push(i);
+  const s = starts.length ? starts[Math.floor(Math.random()*starts.length)] : 0;
+  return lines.slice(s, s+MAX);
+}
+
+async function newGame(manual){
+  stopAudio();
+  $("game").innerHTML = `<p>Sorteando uma música…</p>`;
+  if(manual){ G = {song:manual.song, lines:manual.lines, shown:1, wrong:[], done:false}; loadPreview(); return render(); }
+  for(let n=0;n<8;n++){
+    let song; do{ song = SONGS[Math.floor(Math.random()*SONGS.length)] }while(recent.includes(song.t) && recent.length < SONGS.length);
+    recent = [song.t,...recent].slice(0,20);
+    const txt = await fetchLyrics(song);
+    const lines = txt && pickLines(txt, song.t);
+    if(lines){ G = {song, lines, shown:1, wrong:[], done:false}; loadPreview(); return render(); }
+  }
+  $("game").innerHTML = `<p class="err">Não consegui buscar as letras (sem internet ou o lrclib.net está fora). Você pode colar uma letra manualmente:</p>
+  <input id="mt" placeholder="Nome da música" list="all"><textarea id="ml" placeholder="Cole a letra aqui"></textarea>
+  <div class="row"><button id="mgo">Jogar com essa</button><button class="ghost" id="retry">Tentar de novo</button></div>`;
+  $("retry").onclick=()=>newGame();
+  $("mgo").onclick=()=>{const t=$("mt").value.trim(),l=$("ml").value; const lines=pickLines(l,t); if(t&&lines) newGame({song:{t,a:"Selena Gomez"},lines});};
+}
+
+function playBtn(){
+  const s=SECS[G.wrong.length];
+  if(G.preview===undefined) return `<p id="pa" class="small" style="margin-top:12px">🎧 procurando o áudio…</p>`;
+  if(!G.preview) return `<p id="pa" class="small" style="margin-top:12px">🎧 sem áudio pra essa música</p>`;
+  return `<div id="pa" class="row"><button type="button" class="ghost" id="play">🎧 Ouvir ${s}s</button></div>`;
+}
+function bindPlay(){ const pb=$("play"); if(pb) pb.onclick=()=>playClip(G.done?0:SECS[G.wrong.length]); }
+function render(){
+  const {lines,shown,wrong,done,song,win} = G;
+  const vis = done ? lines.length : shown;
+  $("game").innerHTML = `
+  <ul class="lines">${lines.map((l,i)=> i<vis ? `<li class="${i===vis-1&&!done?"new":""}">${esc(l)}</li>` : `<li class="hid">linha ${i+1} — liberada no próximo erro</li>`).join("")}</ul>
+  <div class="dots">${Array.from({length:MAX},(_,i)=>`<span class="${i<wrong.length?"x":(win&&i===wrong.length?"y":"")}"></span>`).join("")}</div>
+  ${done ? `<p class="msg ${win?"win":"lose"}">${win?`Acertou em ${wrong.length+1}! 💗`:"Não foi dessa vez."} A música era <b>${esc(song.t)}</b> <span style="color:var(--mute)">— ${esc(song.a)}</span></p>
+     <div class="row"><button id="again">Próxima música</button>${G.preview?`<button type="button" class="ghost" id="play">▶ Ouvir a música</button>`:""}</div>`
+  : `<form id="f" autocomplete="off"><input id="g" placeholder="Qual é a música?" aria-label="Seu palpite"><button>Chutar</button><button type="button" class="ghost" id="skip">Pular</button></form>${playBtn()}<ul class="sug" id="sug"></ul>`}
+  <ul class="hist">${wrong.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`;
+  bindPlay();
+  if(done){ $("again").onclick=()=>newGame(); $("again").focus(); return; }
+  const g=$("g"), sug=$("sug"); let sel=-1, opts=[];
+  const show=()=>{const q=norm(g.value); opts = q ? SONGS.map(s=>s.t).filter((t,i,a)=>a.indexOf(t)===i && norm(t).includes(q)).slice(0,6) : []; sel=-1; paint();};
+  const paint=()=>{sug.innerHTML=opts.map((t,i)=>`<li class="${i===sel?"on":""}" data-i="${i}">${esc(t)}</li>`).join("")};
+  g.oninput=show;
+  g.onkeydown=e=>{ if(!opts.length) return;
+    if(e.key==="ArrowDown"){sel=(sel+1)%opts.length;paint();e.preventDefault()}
+    else if(e.key==="ArrowUp"){sel=(sel-1+opts.length)%opts.length;paint();e.preventDefault()}
+    else if(e.key==="Enter"&&sel>=0){g.value=opts[sel];opts=[];paint();e.preventDefault()} };
+  sug.onclick=e=>{const li=e.target.closest("li"); if(li){g.value=opts[+li.dataset.i]; opts=[]; paint(); g.focus();}};
+  $("f").onsubmit=e=>{e.preventDefault(); const v=g.value.trim(); if(v) guess(v);};
+  $("skip").onclick=()=>guess("(pulou)");
+  g.focus();
+}
+
+function guess(v){
+  if(norm(v)===norm(G.song.t)){ G.win=true; finish(); return; }
+  G.wrong.push(v);
+  if(G.wrong.length>=MAX){ G.win=false; finish(); return; }
+  G.shown = Math.min(MAX, G.shown+1); render();
+}
+function finish(){
+  G.done=true; S.played++;
+  if(G.win){S.won++;S.streak++;S.best=Math.max(S.best,S.streak)} else S.streak=0;
+  save(); drawStats(); render();
+}
+
+drawStats(); newGame();
+}
+</script>
+</body>
+</html>
