@@ -134,8 +134,19 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .hard input:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
 .hard[hidden]{display:none}
 .clip{display:grid;justify-items:center;gap:18px;margin:4px 0 6px}
-.clip .pp{width:84px;height:84px;min-height:84px;box-shadow:0 0 40px rgba(231,176,126,.25)}
-.clip .pp svg{width:34px;height:34px}
+.vwrap{position:relative;width:232px;height:232px;margin:2px 26px 0 0}
+.vinyl{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 0 21%,rgba(0,0,0,.55) 21.5% 23%,transparent 23.5%),repeating-radial-gradient(circle,#0b0908 0 1.6px,#191412 1.6px 3.2px);box-shadow:0 0 0 1px #2c241f,0 22px 50px rgba(0,0,0,.65),0 0 70px rgba(231,176,126,.14);animation:spin 1.9s linear infinite;animation-play-state:paused}
+.vinyl.on{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lbl{position:absolute;left:29%;top:29%;width:42%;height:42%;border-radius:50%}
+.sheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 25deg,transparent 0 8%,rgba(255,240,220,.08) 12%,transparent 17% 58%,rgba(255,240,220,.06) 62%,transparent 67%)}
+.clip .vp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;min-height:54px;background:#120e0c;color:var(--ink);box-shadow:0 0 0 4px rgba(18,14,12,.35),0 4px 14px rgba(0,0,0,.45)}
+.clip .vp svg{width:22px;height:22px}
+.clip .vp:hover{filter:none;background:#1d1714}
+.arm{position:absolute;right:-30px;top:-10px;width:62px;height:176px;transform-origin:40px 16px;transform:rotate(-26deg);transition:transform .6s cubic-bezier(.4,.1,.2,1);pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.arm.on{transform:rotate(-4deg)}
+@media(max-width:480px){.vwrap{width:204px;height:204px}.arm{width:56px;height:158px}}
+@media(prefers-reduced-motion:reduce){.vinyl{animation:none}.arm{transition:none}}
 .cbar{position:relative;width:100%;max-width:440px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .cbar .un{position:absolute;inset:0 auto 0 0;background:rgba(231,176,126,.28)}
 .cbar .pos{position:absolute;inset:0 auto 0 0;width:0;background:var(--glow)}
@@ -409,7 +420,7 @@ function ytFail(){
 function applyVol(){ audio.volume=VOL; audio.muted=MUTED; if(yt){ try{ yt.setVolume(Math.round(VOL*100)); MUTED?yt.mute():yt.unMute(); }catch(e){} } }
 function stopAudio(){ srcPause(); limit=Infinity; }
 
-function syncClip(){ const b=$("cplay"); if(b){ const on=srcPlaying()||loading; b.innerHTML=on?IC.stop:IC.play; b.setAttribute("aria-label", on?T("stop"):T("listen_n",fmt(clipSecs()))); } }
+function syncClip(){ const b=$("cplay"); if(b){ const on=srcPlaying()||loading; b.innerHTML=on?IC.stop:IC.play; $("vinyl").classList.toggle("on",on); $("arm").classList.toggle("on",on); b.setAttribute("aria-label", on?T("stop"):T("listen_n",fmt(clipSecs()))); } }
 function playClip(){ if(!SRC()) return; if(srcPlaying()||loading){ srcPause(); onSrc(); return; } srcPlay(clipSecs()); onSrc(); }
 function syncPlay(){
   const b=$("play"); if(!b||!SRC()) return;
@@ -559,7 +570,7 @@ function render(){
   let top;
   if(G.audioMode){
     const total=TOTAL(), secs=clipSecs(), steps=STEPS(isHard());
-    top = done ? "" : `<div class="clip"><button type="button" class="pp" id="cplay"></button>
+    top = done ? "" : `<div class="clip"><div class="vwrap"><div class="vinyl" id="vinyl"><svg class="lbl" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="lg" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#f4cfa0"/><stop offset=".6" stop-color="#dc8f5c"/><stop offset="1" stop-color="#b65a35"/></radialGradient><path id="lp" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0"/></defs><circle cx="50" cy="50" r="50" fill="url(#lg)"/><circle cx="50" cy="50" r="30" fill="none" stroke="rgba(60,25,12,.25)" stroke-width=".6"/><text font-family="Figtree,sans-serif" font-size="7.2" font-weight="600" letter-spacing="2.2" fill="rgba(55,22,10,.72)"><textPath href="#lp">GOMEZ LYRICS · SELENA GOMEZ ·</textPath></text></svg></div><div class="sheen"></div><button type="button" class="pp vp" id="cplay"></button><svg class="arm" id="arm" viewBox="0 0 60 170" aria-hidden="true"><circle cx="40" cy="16" r="13" fill="#2a221d" stroke="#5e5249" stroke-width="1.5"/><circle cx="40" cy="16" r="4.5" fill="#a8988a"/><path d="M40 16 L44 112 L30 146" fill="none" stroke="#bfae9c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="140" width="17" height="24" rx="3" transform="rotate(28 28 152)" fill="#d9c6b1"/></svg></div>
       <div class="cbar"><i class="un" style="width:${secs/total*100}%"></i><i class="pos" id="cpos"></i>${steps.slice(0,-1).map(v=>`<i class="tick" style="left:${v/total*100}%"></i>`).join("")}</div>
       <p class="csec">${T("can_listen",fmt(secs))}</p></div>`;
   } else {
