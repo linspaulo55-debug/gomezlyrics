@@ -15,16 +15,16 @@
 :root{color-scheme:dark;--bg:#0c0a09;--card:#17120f;--ink:#f3e9dc;--mute:#a8988a;--dim:#5e5249;--acc:#d2232f;--glow:#e7b07e;--ok:#e7b07e;--line:#2c241f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;min-height:100vh;background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(231,176,126,.16),transparent 70%),var(--bg)}
-main{max-width:620px;margin:0 auto;padding:40px 18px 56px;text-align:center}
-header{display:grid;justify-items:center;gap:14px}
+main{max-width:620px;margin:0 auto;padding:28px 18px 48px;text-align:center}
+header{display:grid;justify-items:center;gap:10px}
 .key{width:46px;height:74px;filter:drop-shadow(0 0 22px rgba(231,176,126,.45))}
 h1{font:500 50px/1 "Cormorant Garamond",serif;margin:0;letter-spacing:-.01em}
 h1 i{color:var(--glow)}
-.sub{color:var(--mute);margin:12px auto 34px;max-width:440px;font-size:15px;min-height:58px}
+.sub{color:var(--mute);margin:4px auto 20px;max-width:440px;font-size:15px}
 .sub q{display:block;font:italic 500 23px/1.3 "Cormorant Garamond",serif;color:var(--ink);quotes:"“" "”"}
 .sub small{display:block;margin-top:8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .sub small b{font-weight:500;color:var(--glow);letter-spacing:.02em;text-transform:none;font-size:13px}
-.card{position:relative;padding:92px 24px 26px;border-radius:50% 50% 22px 22px / 140px 140px 22px 22px;background:linear-gradient(180deg,rgba(231,176,126,.09),rgba(231,176,126,.02) 45%,transparent),var(--card);border:1px solid var(--line)}
+.card{position:relative;padding:92px 24px 16px;border-radius:50% 50% 22px 22px / 140px 140px 22px 22px;background:linear-gradient(180deg,rgba(231,176,126,.09),rgba(231,176,126,.02) 45%,transparent),var(--card);border:1px solid var(--line)}
 .lines{list-style:none;margin:6px 0 0;padding:0;font:500 26px/1.3 "Cormorant Garamond",serif}
 .lines li{padding:9px 4px}
 .lines li.new{animation:in .6s ease}
@@ -32,7 +32,7 @@ h1 i{color:var(--glow)}
 .lines li.hid::before{content:"";display:block;height:1px;width:46%;margin:0 auto;background:linear-gradient(90deg,transparent,var(--dim),transparent)}
 @keyframes in{from{opacity:0;filter:blur(4px)}}
 @media(prefers-reduced-motion:reduce){.lines li{animation:none}}
-.dots{display:flex;justify-content:center;gap:10px;margin:22px 0 22px}
+.dots{display:flex;justify-content:center;gap:10px;margin:18px 0 18px}
 .dots span{width:16px;height:16px;display:grid;place-items:center}
 .dots span::before{content:"";width:9px;height:9px;border-radius:50%;border:1px solid var(--mute)}
 .dots .x::before{display:none}
@@ -51,10 +51,11 @@ button:focus-visible,textarea:focus-visible,.player input:focus-visible{outline:
 .sug:empty{display:none}
 .sug li{padding:10px 14px;border-radius:10px;cursor:pointer}
 .sug li:hover,.sug li.on{background:var(--line)}
+.hist:empty{display:none}
 .hist{list-style:none;padding:0;margin:18px 0 0;font-size:14px;color:var(--dim);display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px}
 .hist li{display:flex;align-items:center;gap:5px}
 .hist svg{width:11px;height:11px;stroke:var(--acc);stroke-width:3;stroke-linecap:round;fill:none;flex:none}
-.note{min-height:20px;margin:10px 0 0;font-size:14px;color:var(--glow)}
+.note{min-height:20px;margin:6px 0 0;font-size:14px;color:var(--glow)}
 .msg{margin:4px 0 0;font:500 26px/1.25 "Cormorant Garamond",serif;color:var(--mute)}
 .msg b{display:block;margin:6px 0 2px;font:italic 500 40px/1.05 "Cormorant Garamond",serif;color:var(--ink)}
 .msg span{font-size:18px}
@@ -76,7 +77,7 @@ button:focus-visible,textarea:focus-visible,.player input:focus-visible{outline:
 .player input[type=range]:focus-visible{outline:2px solid var(--glow);outline-offset:6px}
 @media(max-width:400px){.player input[type=range]{flex-basis:56px;width:56px}.player{gap:8px}}
 textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--ink)}
-.stats{margin:34px 0 0;font-size:13px;color:var(--mute)}
+.stats{margin:22px 0 0;font-size:13px;color:var(--mute)}
 .stats .nums{display:flex;justify-content:center}
 .sttl{margin:0 0 10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .nums div{padding:0 18px;border-left:1px solid var(--line)}.nums div:first-child{border:0}
@@ -84,7 +85,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .dist div{display:flex;align-items:center;gap:8px}.dist span{width:12px;font-size:12px;color:var(--mute)}
 .dist i{font-style:normal;font-size:11px;text-align:right;padding:1px 6px;border-radius:3px;background:var(--line);color:var(--ink);box-sizing:border-box}
 .dist i.me{background:var(--acc)}
-.view{display:flex;justify-content:center;align-items:baseline;gap:14px;margin:0 0 14px;font:italic 500 20px/1.2 "Cormorant Garamond",serif;color:var(--glow)}
+.view{display:flex;justify-content:center;align-items:baseline;gap:14px;margin:0 0 10px;font:italic 500 20px/1.2 "Cormorant Garamond",serif;color:var(--glow)}
 .lnk{background:none;border:0;padding:0;font:500 13px Figtree,sans-serif;color:var(--mute);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .lnk:hover{color:var(--ink)}
 .cd{margin-top:14px}.cd b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
@@ -109,7 +110,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 #contact .csub{margin:-10px 0 16px;text-align:center;font-size:13px;color:var(--glow)}
 #contact select{width:100%;font:15px Figtree,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#120e0c;color:var(--ink);min-height:46px}
 #contact select:focus{border-color:var(--glow);outline:0}
-.rep{text-align:center;margin-top:16px}.rep .lnk{font-size:12px;color:var(--dim)}.rep .lnk:hover{color:var(--mute)}
+.rep{text-align:center;margin-top:12px}.rep .lnk{font-size:12px;color:var(--dim)}.rep .lnk:hover{color:var(--mute)}
 #contact .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #contact input,#contact textarea{width:100%;box-sizing:border-box;text-align:start;font:15px Figtree,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18);color:var(--ink);min-height:46px}
 #contact textarea{min-height:130px;resize:vertical}
@@ -122,7 +123,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 @media(max-width:420px){#contact .two{grid-template-columns:1fr}}
 #made a{color:var(--glow);text-decoration:none;font-weight:500;border-bottom:1px solid transparent;transition:border-color .2s}
 #made a:hover{border-bottom-color:var(--glow)}
-.modes{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:-14px 0 26px}
+.modes{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px}
 .seg{display:inline-flex;padding:4px;border:1px solid var(--line);border-radius:999px;background:#120e0c}
 .seg button{min-height:40px;padding:8px 20px;background:transparent;color:var(--mute);font-weight:600}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -133,16 +134,17 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .hard input:checked::after{transform:translateX(18px);background:#fff}
 .hard input:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
 .hard[hidden]{display:none}
-.clip{display:grid;justify-items:center;gap:18px;margin:4px 0 6px}
+.clip{display:grid;justify-items:center;gap:14px;margin:0}
+.card.au{padding-top:44px}
 .vwrap{position:relative;width:232px;height:232px;margin:2px 26px 0 0}
 .vinyl{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 0 21%,rgba(0,0,0,.55) 21.5% 23%,transparent 23.5%),repeating-radial-gradient(circle,#0b0908 0 1.6px,#191412 1.6px 3.2px);box-shadow:0 0 0 1px #2c241f,0 22px 50px rgba(0,0,0,.65),0 0 70px rgba(231,176,126,.14);animation:spin 1.9s linear infinite;animation-play-state:paused}
 .vinyl.on{animation-play-state:running}
 @keyframes spin{to{transform:rotate(360deg)}}
 .lbl{position:absolute;left:29%;top:29%;width:42%;height:42%;border-radius:50%}
 .sheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 25deg,transparent 0 8%,rgba(255,240,220,.08) 12%,transparent 17% 58%,rgba(255,240,220,.06) 62%,transparent 67%)}
-.clip .vp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;min-height:54px;background:#120e0c;color:var(--ink);box-shadow:0 0 0 4px rgba(18,14,12,.35),0 4px 14px rgba(0,0,0,.45)}
-.clip .vp svg{width:22px;height:22px}
-.clip .vp:hover{filter:none;background:#1d1714}
+.clip .vp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;min-height:58px;background:var(--ink);color:#1a1310;box-shadow:0 0 0 4px rgba(18,14,12,.45),0 0 26px rgba(243,233,220,.35)}
+.clip .vp svg{width:24px;height:24px;fill:currentColor}
+.clip .vp:hover{filter:brightness(1.06)}
 .arm{position:absolute;right:-30px;top:-10px;width:62px;height:176px;transform-origin:40px 16px;transform:rotate(-26deg);transition:transform .6s cubic-bezier(.4,.1,.2,1);pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
 .arm.on{transform:rotate(-4deg)}
 @media(max-width:480px){.vwrap{width:204px;height:204px}.arm{width:56px;height:158px}}
@@ -151,10 +153,10 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .cbar .un{position:absolute;inset:0 auto 0 0;background:rgba(231,176,126,.28)}
 .cbar .pos{position:absolute;inset:0 auto 0 0;width:0;background:var(--glow)}
 .cbar .tick{position:absolute;top:0;bottom:0;width:2px;background:var(--card)}
-.csec{font:500 22px/1 "Cormorant Garamond",serif;color:var(--mute)}
+.csec{font:500 22px/1 "Cormorant Garamond",serif;color:var(--mute);margin:4px 0 0}
 .csec b{color:var(--ink);font:500 19px/1 Figtree,sans-serif;font-variant-numeric:lining-nums}
 @media(max-width:600px){#f input{flex:1 1 100%}#f button{flex:1 1 0}}
-@media(max-width:480px){h1{font-size:42px}.card{padding:88px 16px 22px}.lines{font-size:22px}.nums div{padding:0 10px}}
+@media(max-width:480px){h1{font-size:42px}.card{padding:88px 16px 14px}.card.au{padding-top:40px}.sub q{font-size:20px}.lines{font-size:22px}.nums div{padding:0 10px}}
 </style>
 </head>
 <body>
@@ -567,6 +569,7 @@ function bindPlay(){
 function render(){
   keep();
   const {lines,shown,wrong,done,song,win} = G;
+  $("game").classList.toggle("au", !!G.audioMode && !done);
   let top;
   if(G.audioMode){
     const total=TOTAL(), secs=clipSecs(), steps=STEPS(isHard());
