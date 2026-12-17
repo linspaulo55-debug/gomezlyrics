@@ -25,22 +25,33 @@ async function contact(req, env) {
   if (d.website || (d.t && d.t < 2500)) return json(req, 200, { ok: true });
   const first = clean(d.first, 60).replace(/\n/g, " "), last = clean(d.last, 60).replace(/\n/g, " ");
   const email = clean(d.email, 120), msg = clean(d.msg, 5000);
-  if (!first || !msg || !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email)) return json(req, 400, { ok: false, error: "fields" });
+  const report = d.kind === "report", okMail = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email);
+  if (report ? (!msg || (email && !okMail)) : (!first || !msg || !okMail)) return json(req, 400, { ok: false, error: "fields" });
   if (!env.DEST || !env.MAIL) return json(req, 500, { ok: false, error: "setup" });
-  const name = `${first} ${last}`.trim();
+  const name = `${first} ${last}`.trim() || (report ? "anônimo" : "");
+  const ctx = report && d.ctx && typeof d.ctx === "object" ? d.ctx : null;
+  const type = clean(d.type, 80).replace(/\n/g, " ");
+  const where = ctx ? `${clean(ctx.daily, 20)}, ${clean(ctx.mode, 20)}` : "";
+  const subject = report ? `Gomez Lyrics: report${type ? " – " + type : ""}${where ? " (" + where + ")" : ""}` : "Gomez Lyrics: mensagem de " + name;
+  let body = `Nome: ${name}\nE-mail: ${email || "(não informado)"}\n`;
+  if (report) {
+    body += `Problema: ${type || "(não escolhido)"}\n\n${msg}\n\n--- Rodada ---\n`;
+    if (ctx) for (const [k, v] of Object.entries(ctx)) body += `${clean(k, 20)}: ${clean(Array.isArray(v) ? v.join(" | ") : v, 600)}\n`;
+    else body += "(nenhuma rodada carregada)\n";
+  } else body += `\n${msg}\n`;
   const id = `<${crypto.randomUUID()}@gomezlyrics.com>`;
   const raw = [
     `From: ${head("Gomez Lyrics")} <${FROM}>`,
     `To: <${env.DEST}>`,
-    `Reply-To: ${head(name)} <${email}>`,
-    `Subject: ${head("Gomez Lyrics: mensagem de " + name)}`,
+    ...(okMail ? [`Reply-To: ${head(name)} <${email}>`] : []),
+    `Subject: ${head(subject)}`,
     `Message-ID: ${id}`,
     `Date: ${new Date().toUTCString()}`,
     "MIME-Version: 1.0",
     'Content-Type: text/plain; charset="UTF-8"',
     "Content-Transfer-Encoding: base64",
     "",
-    b64(`Nome: ${name}\nE-mail: ${email}\n\n${msg}\n`).replace(/.{76}/g, "$&\r\n"),
+    b64(body).replace(/.{76}/g, "$&\r\n"),
   ].join("\r\n");
   try {
     await env.MAIL.send(new EmailMessage(FROM, env.DEST, raw));

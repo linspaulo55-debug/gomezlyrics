@@ -106,6 +106,10 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 #contact::backdrop{background:rgba(6,5,4,.72);backdrop-filter:blur(3px)}
 #contact h2{margin:0 0 18px;font:italic 500 32px/1.1 "Cormorant Garamond",serif;text-align:center}
 #contact form{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:12px}
+#contact .csub{margin:-10px 0 16px;text-align:center;font-size:13px;color:var(--glow)}
+#contact select{width:100%;font:15px Figtree,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#120e0c;color:var(--ink);min-height:46px}
+#contact select:focus{border-color:var(--glow);outline:0}
+.rep{text-align:center;margin-top:16px}.rep .lnk{font-size:12px;color:var(--dim)}.rep .lnk:hover{color:var(--mute)}
 #contact .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #contact input,#contact textarea{width:100%;box-sizing:border-box;text-align:start;font:15px Figtree,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18);color:var(--ink);min-height:46px}
 #contact textarea{min-height:130px;resize:vertical}
@@ -137,7 +141,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .cbar .pos{position:absolute;inset:0 auto 0 0;width:0;background:var(--glow)}
 .cbar .tick{position:absolute;top:0;bottom:0;width:2px;background:var(--card)}
 .csec{font:500 22px/1 "Cormorant Garamond",serif;color:var(--mute)}
-.csec b{color:var(--ink);font-weight:600}
+.csec b{color:var(--ink);font:500 19px/1 Figtree,sans-serif;font-variant-numeric:lining-nums}
 @media(max-width:600px){#f input{flex:1 1 100%}#f button{flex:1 1 0}}
 @media(max-width:480px){h1{font-size:42px}.card{padding:88px 16px 22px}.lines{font-size:22px}.nums div{padding:0 10px}}
 </style>
@@ -150,6 +154,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
   <div class="modes"><div class="seg" role="group" aria-label="Mode"><button type="button" id="m-letra">Lyrics</button><button type="button" id="m-ouvir">Listen</button></div><label class="hard" id="hardw"><input type="checkbox" id="hard"> Hard</label></div>
   <div class="view" id="view"></div>
   <div class="card" id="game"><p>Loading…</p></div>
+  <div class="rep"><button type="button" class="lnk" id="rbtn"></button></div>
   <div class="stats" id="stats"></div>
   <p class="small" id="made"></p>
   <p class="legal" id="legal"></p>
@@ -177,6 +182,7 @@ const LANGS = {
   line_hidden:i=>`line ${i} hidden`, won:n=>`Got it in ${n} ${n>1?"tries":"try"}`, lost:"Not this time",
   day_label:n=>`Daily song #${n}`, endless:"Endless mode", go_endless:"Endless mode →", back_daily:"← Daily song", next_in:t=>`Next daily song in <b>${t}</b>`, share:"Share", copied:"Copied!", st_daily:"Daily stats", st_endless:"Endless stats", endless_locked:"Finish today's song to unlock endless mode.",
   lotd:"Lyric of the day",
+  r_btn:"Report a problem", r_title:"Report a problem", r_type:"What went wrong?", r_t1:"The audio didn't play", r_t2:"The audio is from a different song", r_t3:"The lyrics are wrong", r_t4:"My right answer wasn't accepted", r_t5:"Something else", r_msg:"Tell me more (optional)…", c_opt:"(optional)", r_fields:"Pick what went wrong or write a message (and check the email, if you added one).", r_ok:"Thanks for reporting! I'll take a look 💛",
   c_title:"Get in touch", c_first:"First name", c_last:"Last name", c_email:"Your email", c_msg:"Write your message…", c_send:"Send", c_cancel:"Cancel", c_close:"Close", c_sending:"Sending…", c_ok:"Message sent! Thank you 💛", c_err:"Couldn't send it. Try again in a bit.", c_fields:"Fill in your name, a valid email and a message.",
   next:"Next song", finding_audio:"🎧 finding the audio…", no_audio:"🎧 no audio for this song",
   ph:"Which song is it?", guess_aria:"Your guess", guess:"Guess", skip:"Skip", skip1:"Skip (+1s)", skipped:"Skipped",
@@ -197,6 +203,7 @@ const LANGS = {
   line_hidden:i=>`línea ${i} oculta`, won:n=>`Acertaste en ${n} ${n>1?"intentos":"intento"}`, lost:"Esta vez no",
   day_label:n=>`Canción del día #${n}`, endless:"Modo infinito", go_endless:"Modo infinito →", back_daily:"← Canción del día", next_in:t=>`Próxima canción del día en <b>${t}</b>`, share:"Compartir", copied:"¡Copiado!", st_daily:"Estadísticas del día", st_endless:"Estadísticas del modo infinito", endless_locked:"Termina la canción de hoy para desbloquear el modo infinito.",
   lotd:"Letra del día",
+  r_btn:"Reportar un problema", r_title:"Reportar un problema", r_type:"¿Qué salió mal?", r_t1:"El audio no se reprodujo", r_t2:"El audio es de otra canción", r_t3:"La letra está mal", r_t4:"No aceptó mi respuesta correcta", r_t5:"Otra cosa", r_msg:"Cuéntame más (opcional)…", c_opt:"(opcional)", r_fields:"Elige qué salió mal o escribe un mensaje (y revisa el email, si pusiste uno).", r_ok:"¡Gracias por avisar! Le echaré un vistazo 💛",
   c_title:"Contacto", c_first:"Nombre", c_last:"Apellido", c_email:"Tu email", c_msg:"Escribe tu mensaje…", c_send:"Enviar", c_cancel:"Cancelar", c_close:"Cerrar", c_sending:"Enviando…", c_ok:"¡Mensaje enviado! Gracias 💛", c_err:"No se pudo enviar. Inténtalo de nuevo en un rato.", c_fields:"Completa tu nombre, un email válido y un mensaje.",
   next:"Siguiente canción", finding_audio:"🎧 buscando el audio…", no_audio:"🎧 no hay audio para esta canción",
   ph:"¿Qué canción es?", guess_aria:"Tu respuesta", guess:"Adivinar", skip:"Saltar", skip1:"Saltar (+1s)", skipped:"Saltada",
@@ -217,6 +224,7 @@ const LANGS = {
   line_hidden:i=>`linha ${i} escondida`, won:n=>`Acertou em ${n} ${n>1?"tentativas":"tentativa"}`, lost:"Não foi dessa vez",
   day_label:n=>`Música do dia #${n}`, endless:"Modo infinito", go_endless:"Modo infinito →", back_daily:"← Música do dia", next_in:t=>`Próxima música do dia em <b>${t}</b>`, share:"Compartilhar", copied:"Copiado!", st_daily:"Estatísticas do dia", st_endless:"Estatísticas do modo infinito", endless_locked:"Termina a música de hoje pra liberar o modo infinito.",
   lotd:"Frase do dia",
+  r_btn:"Reportar um problema", r_title:"Reportar um problema", r_type:"O que deu errado?", r_t1:"O áudio não tocou", r_t2:"O áudio é de outra música", r_t3:"A letra está errada", r_t4:"Não aceitou minha resposta certa", r_t5:"Outra coisa", r_msg:"Conta mais (opcional)…", c_opt:"(opcional)", r_fields:"Escolhe o que deu errado ou escreve uma mensagem (e confere o e-mail, se colocou um).", r_ok:"Valeu por avisar! Vou dar uma olhada 💛",
   c_title:"Fale comigo", c_first:"Nome", c_last:"Sobrenome", c_email:"Seu e-mail", c_msg:"Escreve sua mensagem…", c_send:"Enviar", c_cancel:"Cancelar", c_close:"Fechar", c_sending:"Enviando…", c_ok:"Mensagem enviada! Valeu 💛", c_err:"Não deu pra enviar. Tenta de novo daqui a pouco.", c_fields:"Preenche seu nome, um e-mail válido e a mensagem.",
   next:"Próxima música", finding_audio:"🎧 procurando o áudio…", no_audio:"🎧 sem áudio pra essa música",
   ph:"Qual é a música?", guess_aria:"Seu palpite", guess:"Chutar", skip:"Pular", skip1:"Pular (+1s)", skipped:"Pulou",
@@ -241,6 +249,7 @@ function applyLang(){
   $("made").innerHTML=T("made",'<span style="color:var(--ink)">\u2665\ufe0e</span>');
   $("legal").innerHTML=T("legal",x=>`<a href="https://lrclib.net">${x}</a>`,x=>`<a href="#" id="clink">${x}</a>`);
   $("clink").onclick=e=>{ e.preventDefault(); openContact(); };
+  $("rbtn").textContent="⚑ "+T("r_btn"); $("rbtn").onclick=()=>openContact(true);
   $("langbtn").innerHTML=FLAGS[lang]; $("langbtn").setAttribute("aria-label","Language: "+LANGS[lang].name);
   $("langmenu").innerHTML=Object.keys(LANGS).map(k=>`<li><button type="button" role="menuitemradio" aria-checked="${k===lang}" data-l="${k}">${FLAGS[k]}<span>${LANGS[k].name}</span></button></li>`).join("");
 }
@@ -635,12 +644,22 @@ function drawLotd(){
 
 // formulário de contato: envia pela Cloudflare (worker.js) direto pro e-mail da vivi
 const CONTACT_API = /(^|\.)gomezlyrics\.com$|^localhost$|^127\./.test(location.hostname) ? "/api/contact" : "https://gomezlyrics.com/api/contact";
-function openContact(){
-  const d=$("contact"), t0=Date.now();
-  d.innerHTML=`<h2 id="ctitle">${T("c_title")}</h2><form id="cform" novalidate>
-    <div class="two"><input id="cf1" autocomplete="given-name" placeholder="${T("c_first")}" aria-label="${T("c_first")}" maxlength="60" required><input id="cf2" autocomplete="family-name" placeholder="${T("c_last")}" aria-label="${T("c_last")}" maxlength="60"></div>
-    <input id="cfe" type="email" autocomplete="email" placeholder="${T("c_email")}" aria-label="${T("c_email")}" maxlength="120" required>
-    <textarea id="cfm" placeholder="${T("c_msg")}" aria-label="${T("c_msg")}" maxlength="5000" required></textarea>
+function ctxInfo(){
+  if(!G) return null;
+  const g=G, src=g.src||{};
+  return { mode: g.audioMode ? (g.hard?"listen-hard":"listen") : "lyrics", daily: g.daily ? "#"+dayNo(g.day) : "endless",
+    song: g.song.t+" — "+g.song.a+(g.song.al?" ("+g.song.al+")":""), audio: src.type==="yt" ? "https://youtu.be/"+src.id+(g.start?"?t="+Math.floor(g.start):"") : (src.url||"none"),
+    start: g.start||0, lines: g.lines||null, guesses: (g.wrong||[]).map(w=>w===SKIP_KEY?"(skip)":w), state: g.done ? (g.win?"won":"lost") : "playing",
+    lang, ua: navigator.userAgent };
+}
+function openContact(report){
+  const d=$("contact"), t0=Date.now(), opt=x=>T(x)+(report?" "+T("c_opt"):"");
+  const where = report && G ? (G.daily ? T("day_label",dayNo(G.day)) : T("endless"))+" · "+T(G.audioMode?"m_listen":"m_lyrics") : "";
+  d.innerHTML=`<h2 id="ctitle">${T(report?"r_title":"c_title")}</h2>${report?`<p class="csub">${esc(where)}</p>`:""}<form id="cform" novalidate>
+    ${report?`<select id="cft" aria-label="${T("r_type")}"><option value="">${T("r_type")}</option>${["r_t1","r_t2","r_t3","r_t4","r_t5"].map(k=>`<option value="${k}">${T(k)}</option>`).join("")}</select>`:""}
+    <div class="two"><input id="cf1" autocomplete="given-name" placeholder="${opt("c_first")}" aria-label="${T("c_first")}" maxlength="60"><input id="cf2" autocomplete="family-name" placeholder="${opt("c_last")}" aria-label="${T("c_last")}" maxlength="60"></div>
+    <input id="cfe" type="email" autocomplete="email" placeholder="${opt("c_email")}" aria-label="${T("c_email")}" maxlength="120">
+    <textarea id="cfm" placeholder="${T(report?"r_msg":"c_msg")}" aria-label="${T(report?"r_msg":"c_msg")}" maxlength="5000"></textarea>
     <input class="hp" id="cfw" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="cst" id="cst" role="status"></p>
     <div class="row"><button type="button" class="ghost" id="ccancel">${T("c_cancel")}</button><button id="csend">${T("c_send")}</button></div></form>`;
@@ -650,13 +669,18 @@ function openContact(){
     e.preventDefault();
     const v={first:$("cf1").value.trim(), last:$("cf2").value.trim(), email:$("cfe").value.trim(), msg:$("cfm").value.trim(), website:$("cfw").value, t:Date.now()-t0};
     const st=$("cst"); st.className="cst";
-    if(!v.first || !v.msg || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)){ st.className="cst bad"; st.textContent=T("c_fields"); return; }
+    const okMail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email);
+    if(report){
+      const ty=$("cft").value;
+      if((!ty && !v.msg) || (v.email && !okMail)){ st.className="cst bad"; st.textContent=T("r_fields"); return; }
+      v.kind="report"; v.type=ty?LANGS.en[ty]:""; v.ctx=ctxInfo(); if(!v.msg) v.msg="(no message)";
+    } else if(!v.first || !v.msg || !okMail){ st.className="cst bad"; st.textContent=T("c_fields"); return; }
     const b=$("csend"); b.disabled=true; b.textContent=T("c_sending");
     let ok=false; try{ const r=await fetch(CONTACT_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)}); ok=r.ok && (await r.json()).ok; }catch(err){}
-    if(ok){ d.innerHTML=`<p class="done">${T("c_ok")}</p><div class="row"><button type="button" id="cclose">${T("c_close")}</button></div>`; $("cclose").onclick=()=>d.close(); $("cclose").focus(); }
+    if(ok){ d.innerHTML=`<p class="done">${T(report?"r_ok":"c_ok")}</p><div class="row"><button type="button" id="cclose">${T("c_close")}</button></div>`; $("cclose").onclick=()=>d.close(); $("cclose").focus(); }
     else { b.disabled=false; b.textContent=T("c_send"); st.className="cst bad"; st.textContent=T("c_err"); }
   };
-  d.showModal(); if(!matchMedia("(pointer: coarse)").matches) $("cf1").focus();
+  d.showModal(); if(!matchMedia("(pointer: coarse)").matches) (report?$("cft"):$("cf1")).focus();
 }
 
 function drawView(){
