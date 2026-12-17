@@ -15,14 +15,14 @@
 :root{color-scheme:dark;--bg:#0c0a09;--card:#17120f;--ink:#f3e9dc;--mute:#a8988a;--dim:#5e5249;--acc:#d2232f;--glow:#e7b07e;--ok:#e7b07e;--line:#2c241f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;min-height:100vh;background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(231,176,126,.16),transparent 70%),var(--bg)}
-main{max-width:620px;margin:0 auto;padding:28px 18px 48px;text-align:center}
-header{display:grid;justify-items:center;gap:10px}
-.key{width:46px;height:74px;filter:drop-shadow(0 0 22px rgba(231,176,126,.45))}
-h1{font:500 50px/1 "Cormorant Garamond",serif;margin:0;letter-spacing:-.01em}
+main{max-width:620px;margin:0 auto;padding:22px 18px 44px;text-align:center}
+header{display:grid;justify-items:center;gap:8px}
+.key{width:36px;height:58px;filter:drop-shadow(0 0 22px rgba(231,176,126,.45))}
+h1{font:500 46px/1 "Cormorant Garamond",serif;margin:0;letter-spacing:-.01em}
 h1 i{color:var(--glow)}
-.sub{color:var(--mute);margin:4px auto 20px;max-width:440px;font-size:15px}
-.sub q{display:block;font:italic 500 23px/1.3 "Cormorant Garamond",serif;color:var(--ink);quotes:"“" "”"}
-.sub small{display:block;margin-top:8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.sub{color:var(--mute);margin:14px auto 22px;max-width:440px;font-size:15px}
+.sub q{display:block;font:italic 500 21px/1.3 "Cormorant Garamond",serif;color:var(--ink);quotes:"“" "”"}
+.sub small{display:block;margin-top:6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .sub small b{font-weight:500;color:var(--glow);letter-spacing:.02em;text-transform:none;font-size:13px}
 .card{position:relative;padding:92px 24px 16px;border-radius:50% 50% 22px 22px / 140px 140px 22px 22px;background:linear-gradient(180deg,rgba(231,176,126,.09),rgba(231,176,126,.02) 45%,transparent),var(--card);border:1px solid var(--line)}
 .lines{list-style:none;margin:6px 0 0;padding:0;font:500 26px/1.3 "Cormorant Garamond",serif}
@@ -123,7 +123,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 @media(max-width:420px){#contact .two{grid-template-columns:1fr}}
 #made a{color:var(--glow);text-decoration:none;font-weight:500;border-bottom:1px solid transparent;transition:border-color .2s}
 #made a:hover{border-bottom-color:var(--glow)}
-.modes{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.modes{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px}
 .seg{display:inline-flex;padding:4px;border:1px solid var(--line);border-radius:999px;background:#120e0c}
 .seg button{min-height:40px;padding:8px 20px;background:transparent;color:var(--mute);font-weight:600}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -135,19 +135,19 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .hard input:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
 .hard[hidden]{display:none}
 .clip{display:grid;justify-items:center;gap:14px;margin:0}
-.card.au{padding-top:44px}
-.vwrap{position:relative;width:232px;height:232px;margin:2px 26px 0 0}
-.vinyl{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 0 21%,rgba(0,0,0,.55) 21.5% 23%,transparent 23.5%),repeating-radial-gradient(circle,#0b0908 0 1.6px,#191412 1.6px 3.2px);box-shadow:0 0 0 1px #2c241f,0 22px 50px rgba(0,0,0,.65),0 0 70px rgba(231,176,126,.14);animation:spin 1.9s linear infinite;animation-play-state:paused}
+.card.au{padding-top:40px}
+.vwrap{position:relative;width:204px;height:204px;margin:0}
+.vinyl{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 0 25%,rgba(0,0,0,.55) 25.5% 27%,transparent 27.5%),repeating-radial-gradient(circle,#0b0908 0 1.6px,#191412 1.6px 3.2px);box-shadow:0 0 0 1px #2c241f,0 22px 50px rgba(0,0,0,.65),0 0 70px rgba(231,176,126,.14);animation:spin 1.9s linear infinite;animation-play-state:paused}
 .vinyl.on{animation-play-state:running}
 @keyframes spin{to{transform:rotate(360deg)}}
-.lbl{position:absolute;left:29%;top:29%;width:42%;height:42%;border-radius:50%}
+.lbl{position:absolute;left:25%;top:25%;width:50%;height:50%;border-radius:50%}
 .sheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 25deg,transparent 0 8%,rgba(255,240,220,.08) 12%,transparent 17% 58%,rgba(255,240,220,.06) 62%,transparent 67%)}
-.clip .vp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;min-height:58px;background:var(--ink);color:#1a1310;box-shadow:0 0 0 4px rgba(18,14,12,.45),0 0 26px rgba(243,233,220,.35)}
-.clip .vp svg{width:24px;height:24px;fill:currentColor}
+.clip .vp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;min-height:48px;background:var(--ink);color:#1a1310;box-shadow:0 0 0 4px rgba(18,14,12,.45),0 0 26px rgba(243,233,220,.35)}
+.clip .vp svg{width:20px;height:20px;fill:currentColor}
 .clip .vp:hover{filter:brightness(1.06)}
-.arm{position:absolute;right:-30px;top:-10px;width:62px;height:176px;transform-origin:40px 16px;transform:rotate(-26deg);transition:transform .6s cubic-bezier(.4,.1,.2,1);pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.arm{position:absolute;right:-46px;top:-6px;width:54px;height:153px;transform-origin:40px 16px;transform:rotate(-26deg);transition:transform .6s cubic-bezier(.4,.1,.2,1);pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
 .arm.on{transform:rotate(-4deg)}
-@media(max-width:480px){.vwrap{width:204px;height:204px}.arm{width:56px;height:158px}}
+@media(max-width:480px){.vwrap{width:188px;height:188px}.arm{right:-40px;width:50px;height:141px}}
 @media(prefers-reduced-motion:reduce){.vinyl{animation:none}.arm{transition:none}}
 .cbar{position:relative;width:100%;max-width:440px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .cbar .un{position:absolute;inset:0 auto 0 0;background:rgba(231,176,126,.28)}
