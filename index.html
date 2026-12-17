@@ -165,6 +165,21 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .panel .msg{margin-top:0}
 @media(max-width:480px){.card.au{padding:16px 14px 16px}.vwrap{width:184px;height:184px;transform:translateX(-24px)}.arm{right:-62px;width:56px;height:144px}.ctrl{right:0;bottom:14px;gap:7px}.knob{width:28px;height:28px}.panel{padding:20px 14px 16px}}
 @media(prefers-reduced-motion:reduce){.vinyl{animation:none}.arm{transition:none}}
+/* ---------- modo Letra: o card vira a capa de um disco ---------- */
+.card.ly{margin-top:96px;padding:30px 24px 24px;border-radius:5px;border:0;
+  background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 16px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.9 0 0 0 0 0.8 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(155deg,#2a211b,#18130f 55%,#110d0b);
+  box-shadow:inset 0 0 0 1px rgba(255,230,200,.05),inset 0 1px 0 rgba(255,230,200,.1),0 2px 0 #0b0807,0 30px 60px rgba(0,0,0,.6)}
+.card.ly::before{content:"";position:absolute;inset:12px;border:1px solid rgba(231,176,126,.2);border-radius:2px;pointer-events:none}
+.peek{position:absolute;z-index:-1;left:50%;top:-92px;width:250px;height:250px;margin-left:-125px;border-radius:50%;
+  background:conic-gradient(from 25deg,transparent 0 8%,rgba(255,240,220,.08) 12%,transparent 17% 58%,rgba(255,240,220,.05) 62%,transparent 67%),radial-gradient(circle,#dc8f5c 0 21%,#b65a35 21.5% 22.5%,transparent 23%),repeating-radial-gradient(circle,#100c0b 0 1.6px,#2a221e 1.6px 3.2px);
+  box-shadow:0 0 0 4px #15100e,0 0 0 5px rgba(255,230,200,.22),0 -6px 50px rgba(231,176,126,.22)}
+.shead{display:flex;flex-direction:column;align-items:center;gap:8px;margin:2px 0 18px;color:rgba(231,176,126,.75)}
+.shead svg{width:12px;height:20px}
+.shead span{font:600 10px/1 Figtree,sans-serif;letter-spacing:.34em;text-transform:uppercase;padding-left:.34em}
+.card.ly .lines{margin:0 0 22px}
+.panel>.dots:first-child{margin-top:0}
+@media(max-width:480px){.card.ly{margin-top:82px;padding:28px 22px 22px}.peek{width:214px;height:214px;margin-left:-107px;top:-78px}}
+
 .cbar{position:relative;width:100%;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .cbar .un{position:absolute;inset:0 auto 0 0;background:rgba(231,176,126,.28)}
 .cbar .pos{position:absolute;inset:0 auto 0 0;width:0;background:var(--glow)}
@@ -324,6 +339,7 @@ const fmt = n => (lang==="en"?String(n):String(n).replace(".",","))+"s";
 function drawModes(){
   $("m-letra").setAttribute("aria-pressed", mode==="letra");
   $("m-ouvir").setAttribute("aria-pressed", mode==="ouvir");
+  $("game").classList.toggle("au", mode==="ouvir"); $("game").classList.toggle("ly", mode!=="ouvir");
   $("hardw").hidden = mode!=="ouvir"; $("hard").checked = isHard();
   drawLotd();
   try{localStorage.setItem("gomezlyrics-mode",JSON.stringify({mode,hard,view}))}catch(e){}
@@ -597,6 +613,7 @@ function render(){
   keep();
   const {lines,shown,wrong,done,song,win} = G;
   $("game").classList.toggle("au", !!G.audioMode);
+  $("game").classList.toggle("ly", !G.audioMode);
   const dotsH = `<div class="dots">${Array.from({length:MAX},(_,i)=>`<span class="${i<wrong.length?"x":(win&&i===wrong.length?"y":"")}">${i<wrong.length?XI:""}</span>`).join("")}</div>`;
   const doneH = done ? `<p class="msg">${win?T("won",wrong.length+1):T("lost")}<b>${esc(song.t)}</b><span>${esc(song.a)}${song.al&&song.al!=="Singles"&&song.al!=="Feat"?` · ${esc(song.al)}`:""}</span></p>
      <div class="row">${G.daily?`<button id="share" class="ghost">${T("share")}</button><button id="again">${T("go_endless")}</button>`:`<button id="again">${T("next")}</button>`}</div>${G.daily?`<p class="small cd" id="cd"></p>`:""}${G.preview?`<div class="player"><button type="button" class="pp" id="play"></button><div class="pinfo"><span id="ptxt"></span><div class="bar"><i id="prog"></i></div></div><button type="button" class="ic" id="mute"></button><input type="range" id="vol" min="0" max="1" step="0.05" value="${VOL}" aria-label="Volume"></div>`:G.preview===undefined?`<p class="small">${T("finding_audio")}</p>`:`<p class="small">${T("no_audio")}</p>`}` : "";
@@ -610,7 +627,7 @@ function render(){
   } else {
     const vis = done ? lines.length : shown;
     const top = `<ul class="lines">${lines.map((l,i)=> i<vis ? `<li class="${i===vis-1&&!done?"new":""}">${esc(l)}</li>` : `<li class="hid" aria-label="${T("line_hidden",i+1)}"></li>`).join("")}</ul>`;
-    $("game").innerHTML = `${top}${dotsH}${doneH}${formH}${histH}`;
+    $("game").innerHTML = `<i class="peek" aria-hidden="true"></i><div class="shead" aria-hidden="true"><svg viewBox="0 0 64 104"><path fill="currentColor" d="M32 0a24 24 0 0 1 12.5 44.5L54 104H10l9.5-59.5A24 24 0 0 1 32 0z"/></svg><span>Gomez Lyrics</span></div>${top}<div class="panel">${dotsH}${doneH}${formH}${histH}</div>`;
   }
   bindPlay();
   const cp=$("cplay"); if(cp){ cp.onclick=playClip; syncClip(); }
