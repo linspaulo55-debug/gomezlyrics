@@ -155,8 +155,11 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .led{width:9px;height:9px;border-radius:50%;background:#3a1f1a;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
 .led.g{background:radial-gradient(circle at 35% 35%,#b6f5a6,#3fa83a);box-shadow:0 0 8px rgba(110,220,100,.55)}
 .led.r.on{background:radial-gradient(circle at 35% 35%,#ffb3a8,#e0322a);box-shadow:0 0 9px rgba(240,60,50,.75)}
-.knob{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#2a2420 0 30%,transparent 31%),repeating-conic-gradient(#cfc5b9 0 6deg,#8d8378 6deg 12deg);box-shadow:0 0 0 2px #1a120d,0 4px 8px rgba(0,0,0,.5)}
+.knob{position:relative;display:block;padding:0;border:0;min-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .32s cubic-bezier(.3,1.6,.5,1);width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#2a2420 0 30%,transparent 31%),repeating-conic-gradient(#cfc5b9 0 6deg,#8d8378 6deg 12deg);box-shadow:0 0 0 2px #1a120d,0 4px 8px rgba(0,0,0,.5)}
 .spd{font:600 9px/1 Figtree,sans-serif;letter-spacing:.12em;color:rgba(255,232,205,.45)}
+.spd b{font-weight:600;transition:color .2s}.spd b.on{color:var(--glow)}
+.knob::after{content:"";position:absolute;left:50%;top:3px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:#f4cfa0;box-shadow:0 0 4px rgba(244,207,160,.7)}
+.knob:hover{filter:brightness(1.08)}.knob:active{filter:brightness(.92)}
 .panel{border-radius:16px;padding:24px 20px 20px;background:linear-gradient(180deg,#120e0c,#0e0b0a);box-shadow:inset 0 2px 8px rgba(0,0,0,.75),0 1px 0 rgba(255,228,196,.1)}
 .panel .cbar{margin:0}
 .panel .csec{margin:20px 0 0}
@@ -610,8 +613,25 @@ function deckHTML(done){
       <circle cx="44" cy="24" r="21" fill="#140f0c" opacity=".55"/><circle cx="44" cy="22" r="19" fill="url(#ab)"/><circle cx="44" cy="22" r="12" fill="#2a231f"/><rect x="37" y="2" width="14" height="16" rx="4" fill="url(#am)"/><circle cx="44" cy="22" r="5" fill="url(#am)"/>
       <path d="M44 22 L46 120 L31 152" fill="none" stroke="url(#am)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
       <g transform="rotate(30 30 158)"><rect x="22" y="146" width="17" height="25" rx="3" fill="url(#am)"/><rect x="38" y="150" width="7" height="3" rx="1.5" fill="#cfc4b7"/></g></svg></div>
-    <div class="ctrl" aria-hidden="true"><div class="leds"><i class="led g"></i><i class="led r" id="ledr"></i></div><i class="knob"></i><span class="spd">33 · 45</span></div></div>`;
+    <div class="ctrl" aria-hidden="true"><div class="leds"><i class="led g"></i><i class="led r" id="ledr"></i></div><button type="button" class="knob" id="knob" tabindex="-1" style="transform:rotate(${(KN||0)*90}deg)"></button><span class="spd"><b${(KN||0)%2?"":` class="on"`}>33</b> · <b${(KN||0)%2?` class="on"`:""}>45</b></span></div></div>`;
 }
+// rodinha: gira um "clique" e faz um som de catraca
+var KN=0, KCTX=null;
+function knobSound(){ try{
+  KCTX=KCTX||new (window.AudioContext||window.webkitAudioContext)(); const c=KCTX; if(c.state==="suspended") c.resume();
+  const t0=c.currentTime, out=c.createGain(); out.gain.value=.55; out.connect(c.destination);
+  const nb=c.createBuffer(1,c.sampleRate*.02,c.sampleRate), d=nb.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,6);
+  [0,.045,.085,.12].forEach((dt,i)=>{ const s=c.createBufferSource(); s.buffer=nb;
+    const f=c.createBiquadFilter(); f.type="bandpass"; f.frequency.value=2600+i*350; f.Q.value=4;
+    const g=c.createGain(); g.gain.value=i===3?1:.5; s.connect(f); f.connect(g); g.connect(out); s.start(t0+dt); });
+  const o=c.createOscillator(), og=c.createGain(); o.type="sine"; o.frequency.setValueAtTime(190,t0+.12); o.frequency.exponentialRampToValueAtTime(70,t0+.2);
+  og.gain.setValueAtTime(.0001,t0+.12); og.gain.exponentialRampToValueAtTime(.5,t0+.125); og.gain.exponentialRampToValueAtTime(.0001,t0+.22);
+  o.connect(og); og.connect(out); o.start(t0+.12); o.stop(t0+.25);
+}catch(e){} }
+document.addEventListener("click",e=>{ const k=e.target.closest("#knob"); if(!k) return;
+  KN++; k.style.transform=`rotate(${KN*90}deg)`; knobSound(); try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
+  k.parentNode.querySelectorAll(".spd b").forEach((b,i)=>b.classList.toggle("on",i===KN%2)); });
 function spin(on){ const v=$("vinyl"); if(!v) return; v.classList.toggle("on",on); $("arm").classList.toggle("on",on); const l=$("ledr"); if(l) l.classList.toggle("on",on); }
 function render(){
   keep();
