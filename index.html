@@ -135,7 +135,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .hard input:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
 .hard[hidden]{display:none}
 /* ---------- modo Ouvir: o card vira um toca-discos ---------- */
-.card.au,.card.ly,.card.dle{padding:22px 22px 22px;border-radius:20px;border:0;margin-bottom:8px;
+.card.au,.card.ly,.card.dle,.card.cl{padding:22px 22px 22px;border-radius:20px;border:0;margin-bottom:8px;
   background:linear-gradient(180deg,rgba(255,232,205,.08),transparent 35%,rgba(0,0,0,.28)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.42 0.012' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 0 0.02 0.9 0 0 0 -0.28'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(90deg,#3a2316,#4b2d1b 22%,#3f2618 47%,#4e301e 73%,#392215);
   box-shadow:inset 0 1px 0 rgba(255,228,196,.18),inset 0 -2px 0 rgba(0,0,0,.35),0 8px 0 #1f130c,0 9px 0 #120b07,0 30px 60px rgba(0,0,0,.6)}
 .deck{position:relative;display:flex;justify-content:center;padding:12px 0 26px}
@@ -208,7 +208,25 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .vbar{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:16px;font:600 10.5px/1.2 Figtree,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,228,196,.5);text-shadow:0 1px 0 rgba(0,0,0,.55)}
 .vbar .lnk{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--glow);text-decoration:none;min-height:0;padding:4px 0}
 .vbar .lnk:hover{color:var(--ink)}
-.card.au .vbar,.card.ly .vbar,.card.dle .vbar{margin:0 2px}
+.card.au .vbar,.card.ly .vbar,.card.dle .vbar,.card.cl .vbar{margin:0 2px}
+/* ---------- modo Clipe: uma TVzinha de madeira mostrando frames do clipe ---------- */
+.tv{position:relative;margin:20px 2px 22px;padding:16px 16px 12px;border-radius:22px;background:linear-gradient(180deg,#2a1c14,#1a110c);box-shadow:inset 0 1px 0 rgba(255,228,196,.14),inset 0 -2px 4px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.45)}
+.scr{position:relative;aspect-ratio:16/9;border-radius:16px/14px;overflow:hidden;background:#050403;box-shadow:0 0 0 3px #0c0806,0 0 0 4px rgba(255,228,196,.08),inset 0 0 30px rgba(0,0,0,.9)}
+.scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:tvon .45s ease}
+.scr::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55)),linear-gradient(160deg,rgba(255,255,255,.1),transparent 38%)}
+.scr .fno{position:absolute;left:10px;top:8px;z-index:1;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.55);color:#f3e6d6;font:600 12px/1.5 Figtree,sans-serif;letter-spacing:.06em}
+@keyframes tvon{0%{opacity:0;transform:scaleY(.02);filter:brightness(3)}55%{opacity:1;transform:scaleY(1);filter:brightness(1.6)}100%{filter:none}}
+.strip{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.strip button{width:54px;height:32px;min-height:0;padding:0;border-radius:6px;border:1px solid rgba(255,228,196,.14);background:#120d0a center/cover no-repeat;color:#7d6a5c;font:600 12px Figtree,sans-serif;cursor:pointer;opacity:.75;transition:opacity .2s,transform .2s,border-color .2s}
+.strip button:disabled{cursor:default;opacity:.45}
+.strip button.on{opacity:1;border-color:var(--glow);transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.strip button:not(:disabled):hover{opacity:1}
+.tv .tled{position:absolute;right:18px;bottom:18px;width:6px;height:6px;border-radius:50%;background:#ff5a3c;box-shadow:0 0 8px #ff5a3c}
+.chint{margin:0 0 18px;text-align:center;color:var(--glow);font-size:14px}
+.ytl{display:inline-flex;align-items:center;gap:6px;margin:0 auto 4px;color:var(--glow);font-size:14px;text-decoration:none}
+.ytl:hover{text-decoration:underline}
+@media(max-width:480px){.card.cl{padding:16px 14px 16px}.tv{margin:18px 0 18px;padding:10px 10px 8px;border-radius:16px}.scr{border-radius:11px/10px}.strip{gap:6px;margin-top:9px}.strip button{width:44px;height:26px}.tv .tled{right:12px;bottom:12px}}
+@media(max-width:400px){.seg button{padding:8px 11px}}
 .sheet{position:relative;margin:24px 4px 24px;padding:30px 26px 22px;border-radius:3px;color:#2b1f18;transform:rotate(-.35deg);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .32 0'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .09' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .25 0 0 0 .13 0'/%3E%3C/filter%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='4' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .5 0 0 0 0 .34 0 0 -.9 0 .22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23m%29'/%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3Crect width='100%25' height='100%25' filter='url%28%23g%29'/%3E%3C/svg%3E"),radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(150,112,64,.2)),linear-gradient(180deg,#fcf8ef,#f4ecdc);
   box-shadow:inset 0 0 0 1px rgba(120,90,60,.12),0 2px 3px rgba(0,0,0,.35),0 14px 28px rgba(0,0,0,.45)}
@@ -241,7 +259,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 <main>
   <header><svg class="key" viewBox="0 0 46 74" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d2a8"/><stop offset="1" stop-color="#c9724f"/></linearGradient></defs><path fill="url(#kg)" d="M23 0a19 19 0 0 1 9.6 35.4L40 74H6l7.4-38.6A19 19 0 0 1 23 0z"/></svg><h1>Gomez <i>Lyrics</i></h1></header>
   <p class="sub" id="sub"></p>
-  <div class="modes"><div class="seg" role="group" aria-label="Mode"><button type="button" id="m-letra">Lyrics</button><button type="button" id="m-ouvir">Listen</button><button type="button" id="m-dle">Gomezdle</button></div><label class="hard" id="hardw"><input type="checkbox" id="hard"> Hard</label></div>
+  <div class="modes"><div class="seg" role="group" aria-label="Mode"><button type="button" id="m-letra">Lyrics</button><button type="button" id="m-ouvir">Listen</button><button type="button" id="m-clipe">Clip</button><button type="button" id="m-dle">Gomezdle</button></div><label class="hard" id="hardw"><input type="checkbox" id="hard"> Hard</label></div>
   <div class="card" id="game"><p>Loading…</p></div>
   <div class="rep"><button type="button" class="lnk" id="rbtn"></button></div>
   <div class="stats" id="stats"></div>
@@ -259,7 +277,7 @@ const okArtist = (song,name) => /selena gomez/i.test(name) || norm(name).include
 const VIVI = `<a href="https://x.com/vi_vicio" target="_blank" rel="noopener">vivi</a>`;
 const LANGS = {
  en:{name:"English",
-  m_lyrics:"Lyrics", m_listen:"Listen", m_aria:"Mode", loading:"Loading…",
+  m_lyrics:"Lyrics", m_listen:"Listen", m_clip:"Clip", m_aria:"Mode", frame:n=>`Frame ${n}`, clip_hint:"Hint", watch:"Watch the music video", r_t6:"The frame is wrong or doesn't load", loading:"Loading…",
   games:"Played", wins:"Wins", streak:"Streak", best:"Best",
   stop:"Stop", listen_n:n=>`Listen ${n}`, stop_listening:"Stop listening", listen_song:"Play the song", listen_preview:"Play the preview", playing:"Playing",
   sound_on:"Unmute", sound_off:"Mute",
@@ -280,7 +298,7 @@ const LANGS = {
   legal:(l,c)=>`Made by fans, for fans. A non-profit project with no connection to Selena Gomez, her labels or Disney. All songs, lyrics and recordings belong to their artists, songwriters and rights holders. <span class="lg2">Own some of this content and want it removed? ${c("Get in touch")}.</span>`
  },
  es:{name:"Español",
-  m_lyrics:"Letra", m_listen:"Escuchar", m_aria:"Modo", loading:"Cargando…",
+  m_lyrics:"Letra", m_listen:"Escuchar", m_clip:"Videoclip", m_aria:"Modo", frame:n=>`Escena ${n}`, clip_hint:"Pista", watch:"Ver el videoclip", r_t6:"La escena está mal o no carga", loading:"Cargando…",
   games:"Partidas", wins:"Victorias", streak:"Racha", best:"Récord",
   stop:"Parar", listen_n:n=>`Escuchar ${n}`, stop_listening:"Dejar de escuchar", listen_song:"Escuchar la canción", listen_preview:"Escuchar el adelanto", playing:"Sonando",
   sound_on:"Activar sonido", sound_off:"Silenciar",
@@ -301,7 +319,7 @@ const LANGS = {
   legal:(l,c)=>`Hecho por fans, para fans. Proyecto sin fines de lucro y sin relación con Selena Gomez, sus discográficas ni Disney. Todas las canciones, letras y grabaciones pertenecen a sus artistas, compositores y titulares de derechos. <span class="lg2">¿Tienes derechos sobre algún contenido y quieres que lo quitemos? ${c("Escríbenos")}.</span>`
  },
  pt:{name:"Português",
-  m_lyrics:"Letra", m_listen:"Ouvir", m_aria:"Modo", loading:"Carregando…",
+  m_lyrics:"Letra", m_listen:"Ouvir", m_clip:"Clipe", m_aria:"Modo", frame:n=>`Cena ${n}`, clip_hint:"Dica", watch:"Ver o clipe", r_t6:"A cena está errada ou não carrega", loading:"Carregando…",
   games:"Jogos", wins:"Vitórias", streak:"Sequência", best:"Recorde",
   stop:"Parar", listen_n:n=>`Ouvir ${n}`, stop_listening:"Parar de ouvir", listen_song:"Ouvir a música", listen_preview:"Ouvir a prévia", playing:"Tocando",
   sound_on:"Ligar o som", sound_off:"Tirar o som",
@@ -333,7 +351,7 @@ const SKIP_KEY="\u0001skip";
 const showGuess = w => (w===SKIP_KEY||w==="Pulou") ? T("skipped") : w;
 function applyLang(){
   document.documentElement.lang = lang==="pt"?"pt-BR":lang;
-  $("m-letra").textContent=T("m_lyrics"); $("m-ouvir").textContent=T("m_listen");
+  $("m-letra").textContent=T("m_lyrics"); $("m-ouvir").textContent=T("m_listen"); $("m-clipe").textContent=T("m_clip");
   document.querySelector(".seg").setAttribute("aria-label",T("m_aria"));
   $("made").innerHTML=T("made",'<span style="color:var(--ink)">\u2665\ufe0e</span>');
   $("legal").innerHTML=T("legal",x=>`<a href="https://lrclib.net">${x}</a>`,x=>`<a href="#" id="clink">${x}</a>`);
@@ -343,6 +361,15 @@ function applyLang(){
   $("langmenu").innerHTML=Object.keys(LANGS).map(k=>`<li><button type="button" role="menuitemradio" aria-checked="${k===lang}" data-l="${k}">${FLAGS[k]}<span>${LANGS[k].name}</span></button></li>`).join("");
 }
 const MAX = 5;
+/* ---------- modo Clipe: frames automáticos do YouTube (25%, 50%, 75% do vídeo) + thumbnail oficial ---------- */
+// título: id  ou  [id, qualidade dos frames, qualidade da thumb, frame a pular (mostra o nome da música)]
+const MV = {"Falling Down":["o0avDwfyXb8","sd","hq"],"Naturally":"a_YR4dKArgo","Round & Round":"UfcvO2t8Ntg","A Year Without Rain":"M8uPvX2te0I","Who Says":"BzE1mX4Px0I","Love You Like a Love Song":"EgT_us6AsDg","Hit the Lights":"8c2ahBlTPz0","Middle of Nowhere":"y2DMe94Nrwk","Tell Me Something I Don't Know":["_RRyniZG0Jo","sd","maxres"],"Cruella de Vil":["RrlauwzGrRA","hq","hq"],"Fly to Your Heart":"r-8vhawpbpY","New Classic":["phUU47nxgKY","sd","maxres"],"One and the Same":"CT690CyjeYw","Magic":["f2Q_fO7fhJI","sd","hq"],"Send It On":"bmycGzQ-YbA","Come & Get It":"n-D1EB74Ckg","Slow Down":"Z8eXaXoUJRQ","Birthday":"abWeJq_XlwA","The Heart Wants What It Wants":"ij_0p_6qTss","I Want You to Know":"X46t8ZFqUB4","Good for You":"1TsVjvEkc4s","Same Old Love":"9h30Bx4Klxg","Hands to Myself":"FMlcn-_jpWY","Kill Em with Kindness":"HHP5MKgK0o8","We Don't Talk Anymore":"3AtDnEC4zak","Trust Nobody":"1Vn1BXfsd4Q","It Ain't Me":"u3VTKvdAuIY","Bad Liar":"NZKXkD6EgBk","Fetish":"STO4-8vkG0U","Wolves":"cH4E_t3m3xM","Back to You":["VY1eFxgRR-k","maxres","maxres",3],"Taki Taki":"ixkoVwKQaJg","Lose You to Love Me":"zlJDTxahav0","Look at Her Now":"8u-_64S7plI","Rare":"ia1iuXbEaYQ","Dance Again":"YZ-LagCs6GA","Boyfriend":"tSIk1QvIM2E","Ice Cream":"vRXZj0DzXIA","De Una Vez":["91VRyTvjoX4","maxres","maxres",3],"Baila Conmigo":"h5WN3pkxPF0","Selfish Love":"gQG_2O9Bu6c","999":"cJTmumMot1U","Calm Down":"WcIcVapfqXw","My Mind & Me":"NgsENBX-sQQ","Single Soon":"yOuqn4w1ozA","Love On":"mNHNktxbjdk","Call Me When You Break Up":"cFHElRaF19s","Sunset Blvd":"nJG5CWsne8E","Younger and Hotter Than Me":"B783S7tAPOY","Talk":"z8tol4skpK8","Whoa Oh! (Me vs. Everyone)":["NDvkgkxcYU8","sd","maxres"]};
+const CLIPS = SONGS.filter(s=>MV[s.t]), CLIP_T = CLIPS.map(s=>s.t);
+function frames(t){ const v=MV[t]; if(!v) return []; const [id,q="maxres",dq="maxres",ex]=typeof v==="string"?[v]:v;
+  return [1,2,3].filter(n=>n!==ex).map(n=>`https://i.ytimg.com/vi/${id}/${q}${n}.jpg`).concat(`https://i.ytimg.com/vi/${id}/${dq}default.jpg`); }
+const mvId = t => { const v=MV[t]; return v ? (typeof v==="string"?v:v[0]) : ""; };
+let CORD=null; function clipOrder(){ if(CORD) return CORD; const r=rng(hash("gomezlyrics-clipe")), a=CLIPS.map((_,i)=>i); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return CORD=a; }
+const dailyClip = (d,n) => { const o=clipOrder(); return CLIPS[o[(d+n)%o.length]]; };
 const TITLES = [...new Set(SONGS.map(s=>s.t))];
 const XI = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9"/></svg>';
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]/g,"");
@@ -370,12 +397,12 @@ const ORDER = {};
 function order(m){ if(ORDER[m]) return ORDER[m]; const r=rng(hash("gomezlyrics-"+m)), a=SONGS.map((_,i)=>i); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return ORDER[m]=a; }
 const dailySong = (m,d,n) => { const o=order(m); return SONGS[o[(d+n)%o.length]]; };
 const isHard = ()=> (G&&G.audioMode&&!G.done) ? !!G.hard : hard;
-const key = ()=> (G?G.daily:view==="daily") ? "d-"+mode : mode==="letra" ? "letra" : ((G&&G.audioMode ? G.hard : hard) ? "hard" : "ouvir");
+const key = ()=> (G?G.daily:view==="daily") ? "d-"+mode : mode==="letra"||mode==="clipe" ? mode : ((G&&G.audioMode ? G.hard : hard) ? "hard" : "ouvir");
 const st = ()=> ALL[key()] || (ALL[key()]={played:0,won:0,streak:0,best:0});
 const save = ()=>{try{localStorage.setItem("gomezlyrics",JSON.stringify(ALL))}catch(e){}};
 const drawStats = ()=>{
   if(mode==="dle") return dleStats();
-  const d = view==="daily", k = d ? "d-"+mode : (mode==="letra" ? "letra" : hard ? "hard" : "ouvir");
+  const d = view==="daily", k = d ? "d-"+mode : (mode==="letra"||mode==="clipe" ? mode : hard ? "hard" : "ouvir");
   const S = ALL[k] || {played:0,won:0,streak:0,best:0};
   const streak = d && S.lastWin!=null && S.lastWin < today()-1 ? 0 : S.streak;
   let h = `<p class="sttl">${T(d?"st_daily":"st_endless")}</p><div class="nums">`+[[T("games"),S.played],[T("wins"),S.won],[T("streak"),streak],[T("best"),S.best]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join("")+`</div>`;
@@ -389,8 +416,9 @@ const fmt = n => (lang==="en"?String(n):String(n).replace(".",","))+"s";
 function drawModes(){
   $("m-letra").setAttribute("aria-pressed", mode==="letra");
   $("m-ouvir").setAttribute("aria-pressed", mode==="ouvir");
+  $("m-clipe").setAttribute("aria-pressed", mode==="clipe");
   $("m-dle").setAttribute("aria-pressed", mode==="dle");
-  $("game").classList.toggle("au", mode==="ouvir"); $("game").classList.toggle("ly", mode==="letra"); $("game").classList.toggle("dle", mode==="dle");
+  $("game").classList.toggle("au", mode==="ouvir"); $("game").classList.toggle("ly", mode==="letra"); $("game").classList.toggle("cl", mode==="clipe"); $("game").classList.toggle("dle", mode==="dle");
   $("hardw").hidden = mode!=="ouvir"; $("hard").checked = isHard();
   drawLotd();
   try{localStorage.setItem("gomezlyrics-mode",JSON.stringify({mode,hard,view}))}catch(e){}
@@ -402,8 +430,8 @@ let GAMES = {};
 try{ GAMES = JSON.parse(localStorage.getItem("gomezlyrics-game")||"{}")||{}; }catch(e){ GAMES={}; }
 function keep(){
   if(!G) return;
-  GAMES[(G.daily?"d-":"")+(G.audioMode?"ouvir":"letra")] = G;
-  const plain = {}; for(const k in GAMES){ const g=GAMES[k]; if(g&&g.song) plain[k]={song:g.song,lines:g.lines,shown:g.shown,wrong:g.wrong,done:g.done,win:g.win,audioMode:g.audioMode,src:g.audioMode?g.src:undefined,hard:g.hard,start:g.start,daily:g.daily,day:g.day,mid:g.mid,preview:g.audioMode?g.preview:undefined}; }
+  GAMES[(G.daily?"d-":"")+(G.audioMode?"ouvir":G.clip?"clipe":"letra")] = G;
+  const plain = {}; for(const k in GAMES){ const g=GAMES[k]; if(g&&g.song) plain[k]={song:g.song,lines:g.lines,shown:g.shown,wrong:g.wrong,done:g.done,win:g.win,audioMode:g.audioMode,clip:g.clip,src:g.audioMode?g.src:undefined,hard:g.hard,start:g.start,daily:g.daily,day:g.day,mid:g.mid,preview:g.audioMode?g.preview:undefined}; }
   try{ localStorage.setItem("gomezlyrics-game", JSON.stringify(plain)); }catch(e){}
 }
 const dailyDone = m => { const g=GAMES["d-"+m]; return !!(g&&g.done&&g.day===today()); };
@@ -412,7 +440,7 @@ function resume(){
   if(mode==="dle"){ G=null; view="daily"; dleRender(); return; }
   if(view==="endless" && !dailyDone(mode)){ view="daily"; drawModes(); }
   const g = GAMES[(view==="daily"?"d-":"")+mode];
-  const ok = g && g.song && (mode==="ouvir")===!!g.audioMode && (view==="daily" ? g.day===today() : !g.done);
+  const ok = g && g.song && (mode==="ouvir")===!!g.audioMode && (mode==="clipe")===!!g.clip && (view==="daily" ? g.day===today() : !g.done);
   if(!ok){ newGame(); return; }
   G = g; gameId++;
   if(G.done) G.auto = true; // não toca sozinho ao reabrir um resultado
@@ -613,8 +641,8 @@ function pickLines(text, title, rnd=Math.random){
 }
 
 let gameId=0;
-function pickSong(){
-  let song; do{ song = SONGS[Math.floor(Math.random()*SONGS.length)] }while(recent.includes(song.t) && recent.length < SONGS.length);
+function pickSong(pool=SONGS){
+  let song; do{ song = pool[Math.floor(Math.random()*pool.length)] }while(recent.includes(song.t) && recent.length < pool.length);
   recent = [song.t,...recent].slice(0,20); return song;
 }
 async function newGame(manual){
@@ -624,6 +652,7 @@ async function newGame(manual){
   const my = ++gameId;
   const daily = view==="daily", day = today(), D = daily ? {daily:true, day} : {};
   const next = n => daily ? dailySong(mode, day, n) : pickSong();
+  if(mode==="clipe"){ const song = daily ? dailyClip(day,0) : pickSong(CLIPS); G = {...D, song, clip:true, shown:1, wrong:[], done:false}; loadPreview(); return render(); }
   if(mode==="ouvir"){
     for(let n=0;n<10;n++){
       const song = next(n);
@@ -725,9 +754,10 @@ function render(){
   keep();
   const {lines,shown,wrong,done,song,win} = G;
   $("game").classList.toggle("au", !!G.audioMode);
-  $("game").classList.toggle("ly", !G.audioMode);
+  $("game").classList.toggle("ly", !G.audioMode&&!G.clip);
+  $("game").classList.toggle("cl", !!G.clip);
   const dotsH = `<div class="dots">${Array.from({length:MAX},(_,i)=>`<span class="${i<wrong.length?"x":(win&&i===wrong.length?"y":"")}">${i<wrong.length?XI:""}</span>`).join("")}</div>`;
-  const doneH = done ? `${!G.audioMode&&cover(song.t)?`<img class="dcov" src="${cover(song.t).replace("200x200bb","400x400bb")}" alt="" width="160" height="160">`:""}<p class="msg">${win?T("won",wrong.length+1):T("lost")}<b>${esc(song.t)}</b><span>${esc(song.a)}${song.al&&song.al!=="Singles"&&song.al!=="Feat"?` · ${esc(song.al)}`:""}</span></p>
+  const doneH = done ? `${!G.audioMode&&!G.clip&&cover(song.t)?`<img class="dcov" src="${cover(song.t).replace("200x200bb","400x400bb")}" alt="" width="160" height="160">`:""}<p class="msg">${win?T("won",wrong.length+1):T("lost")}<b>${esc(song.t)}</b><span>${esc(song.a)}${song.al&&song.al!=="Singles"&&song.al!=="Feat"?` · ${esc(song.al)}`:""}</span></p>${G.clip&&mvId(song.t)?`<p class="ctr"><a class="ytl" href="https://www.youtube.com/watch?v=${mvId(song.t)}" target="_blank" rel="noopener">▶ ${T("watch")} ↗</a></p>`:""}
      <div class="row">${G.daily?`<button id="share" class="ghost">${T("share")}</button><button id="again">${T("go_endless")}</button>`:`<button id="again">${T("next")}</button>`}</div>${G.daily?`<p class="small cd" id="cd"></p>`:""}${G.preview?`<div class="player"><button type="button" class="pp" id="play"></button><div class="pinfo"><span id="ptxt"></span><div class="bar"><i id="prog"></i></div></div><button type="button" class="ic" id="mute"></button><input type="range" id="vol" min="0" max="1" step="0.05" value="${VOL}" aria-label="Volume"></div>`:G.preview===undefined?`<p class="small">${T("finding_audio")}</p>`:`<p class="small">${T("no_audio")}</p>`}` : "";
   const formH = done ? "" : `<form id="f" autocomplete="off"><input id="g" placeholder="${T("ph")}" aria-label="${T("guess_aria")}"><button>${T("guess")}</button><button type="button" class="ghost" id="skip">${G.audioMode?T("skip1"):T("skip")}</button></form><p class="note" id="note" role="status"></p><ul class="sug" id="sug"></ul>`;
   const histH = `<ul class="hist">${wrong.map(w=>`<li>${XI}${esc(showGuess(w))}</li>`).join("")}</ul>`;
@@ -736,6 +766,14 @@ function render(){
     const clipH = done ? "" : `<div class="cbar"><i class="un" style="width:${secs/total*100}%"></i><i class="pos" id="cpos"></i>${steps.slice(0,-1).map(v=>`<i class="tick" style="left:${v/total*100}%"></i>`).join("")}</div>
       <p class="csec">${T("can_listen",fmt(secs))}</p>`;
     $("game").innerHTML = `<div class="vbar" id="vbar"></div>${deckHTML(done)}<div class="panel">${clipH}${dotsH}${doneH}${formH}${histH}</div>`;
+  } else if(G.clip){
+    const fr = frames(song.t), n = done ? fr.length : Math.min(shown, fr.length);
+    const cur = G.pick!=null && G.pick<n ? G.pick : n-1;
+    const d = typeof DLE!=="undefined" && DLE[song.t];
+    const hintH = !done && shown>fr.length && d ? `<p class="chint">💡 ${T("clip_hint")}: ${esc(d[0]==="Feat"?"Feat":d[0])} · ${d[1]}</p>` : "";
+    const stripH = `<div class="strip">${fr.map((u,i)=>`<button type="button" data-f="${i}" class="${i===cur?"on":""}" ${i<n?`style="background-image:url('${u.replace(/(maxres|sd)(\d|default)\.jpg$/,"mq$2.jpg").replace(/mq(\d)\.jpg$/,"$1.jpg")}')" aria-label="${T("frame",i+1)}"`:`disabled aria-label="${T("frame",i+1)}"`}>${i<n?"":i+1}</button>`).join("")}</div>`;
+    $("game").innerHTML = `<div class="vbar" id="vbar"></div><div class="tv"><div class="scr"><span class="fno">${T("frame",cur+1)}</span><img src="${fr[cur]}" alt="" onerror="this.onerror=null;this.src=this.src.replace(/(maxres|sd)/,'hq')"></div>${stripH}<i class="tled" aria-hidden="true"></i></div><div class="panel">${hintH}${dotsH}${doneH}${formH}${histH}</div>`;
+    $("game").querySelectorAll(".strip button[data-f]").forEach(b=>b.onclick=()=>{ if(b.disabled) return; G.pick=+b.dataset.f; const sc=$("game").querySelector(".scr"); sc.querySelector("img").src=fr[G.pick]; sc.querySelector("img").style.animation="none"; void sc.offsetWidth; sc.querySelector("img").style.animation=""; sc.querySelector(".fno").textContent=T("frame",G.pick+1); $("game").querySelectorAll(".strip button").forEach(x=>x.classList.toggle("on",x===b)); });
   } else {
     const vis = done ? lines.length : shown;
     const top = `<ul class="lines">${lines.map((l,i)=> i<vis ? `<li class="${i===vis-1&&!done?"new":""}">${esc(l)}</li>` : `<li class="hid" aria-label="${T("line_hidden",i+1)}"></li>`).join("")}</ul>`;
@@ -750,7 +788,7 @@ function render(){
     if(!matchMedia("(pointer: coarse)").matches) $("again").focus(); return; }
   const g=$("g"), sug=$("sug"); let sel=-1, opts=[];
   const tried=new Set(wrong.map(norm));
-  const show=()=>{$("note").textContent=""; const q=norm(g.value); opts = q ? TITLES.filter(t=>norm(t).includes(q)&&!tried.has(norm(t))).slice(0,6) : []; sel=-1; paint();};
+  const show=()=>{$("note").textContent=""; const q=norm(g.value); opts = q ? (G.clip?CLIP_T:TITLES).filter(t=>norm(t).includes(q)&&!tried.has(norm(t))).slice(0,6) : []; sel=-1; paint();};
   const paint=()=>{sug.innerHTML=opts.map((t,i)=>`<li class="${i===sel?"on":""}" data-i="${i}">${esc(t)}</li>`).join("")};
   g.oninput=show;
   g.onkeydown=e=>{ if(!opts.length) return;
@@ -772,10 +810,10 @@ function guess(v){
   if(norm(v)===norm(G.song.t)){ G.win=true; finish(); return; }
   G.wrong.push(v);
   if(G.wrong.length>=MAX){ G.win=false; finish(); return; }
-  G.shown = Math.min(MAX, G.shown+1); render();
+  G.shown = Math.min(MAX, G.shown+1); G.pick=null; render();
 }
 function finish(){
-  const k=key(); G.done=true; const S=ALL[k]||(ALL[k]={played:0,won:0,streak:0,best:0});
+  const k=key(); G.done=true; G.pick=null; const S=ALL[k]||(ALL[k]={played:0,won:0,streak:0,best:0});
   if(G.daily){
     if(S.lastDay!==G.day){ S.lastDay=G.day; S.played++; S.dist=S.dist||Array(MAX+1).fill(0); S.dist[G.win?G.wrong.length:MAX]++;
       if(G.win){ S.won++; S.streak = S.lastWin===G.day-1 ? S.streak+1 : 1; S.lastWin=G.day; S.best=Math.max(S.best,S.streak); } else S.streak=0; }
@@ -816,16 +854,16 @@ const CONTACT_API = /(^|\.)gomezlyrics\.com$|^localhost$|^127\./.test(location.h
 function ctxInfo(){
   if(!G) return null;
   const g=G, src=g.src||{};
-  return { mode: g.audioMode ? (g.hard?"listen-hard":"listen") : "lyrics", daily: g.daily ? "#"+dayNo(g.day) : "endless",
-    song: g.song.t+" — "+g.song.a+(g.song.al?" ("+g.song.al+")":""), audio: src.type==="yt" ? "https://youtu.be/"+src.id+(g.start?"?t="+Math.floor(g.start):"") : (src.url||"none"),
+  return { mode: g.audioMode ? (g.hard?"listen-hard":"listen") : g.clip ? "clip" : "lyrics", daily: g.daily ? "#"+dayNo(g.day) : "endless",
+    song: g.song.t+" — "+g.song.a+(g.song.al?" ("+g.song.al+")":""), clip: g.clip ? "https://youtu.be/"+mvId(g.song.t) : undefined, audio: src.type==="yt" ? "https://youtu.be/"+src.id+(g.start?"?t="+Math.floor(g.start):"") : (src.url||"none"),
     start: g.start||0, lines: g.lines||null, guesses: (g.wrong||[]).map(w=>w===SKIP_KEY?"(skip)":w), state: g.done ? (g.win?"won":"lost") : "playing",
     lang, ua: navigator.userAgent };
 }
 function openContact(report){
   const d=$("contact"), t0=Date.now(), opt=x=>T(x)+(report?" "+T("c_opt"):"");
-  const where = report && G ? (G.daily ? T("day_label",G.day) : T("endless"))+" · "+T(G.audioMode?"m_listen":"m_lyrics") : "";
+  const where = report && G ? (G.daily ? T("day_label",G.day) : T("endless"))+" · "+T(G.audioMode?"m_listen":G.clip?"m_clip":"m_lyrics") : "";
   d.innerHTML=`<h2 id="ctitle">${T(report?"r_title":"c_title")}</h2>${report?`<p class="csub">${esc(where)}</p>`:""}<form id="cform" novalidate>
-    ${report?`<select id="cft" aria-label="${T("r_type")}"><option value="">${T("r_type")}</option>${["r_t1","r_t2","r_t3","r_t4","r_t5"].map(k=>`<option value="${k}">${T(k)}</option>`).join("")}</select>`:""}
+    ${report?`<select id="cft" aria-label="${T("r_type")}"><option value="">${T("r_type")}</option>${(G&&G.clip?["r_t6","r_t4","r_t5"]:["r_t1","r_t2","r_t3","r_t4","r_t5"]).map(k=>`<option value="${k}">${T(k)}</option>`).join("")}</select>`:""}
     <div class="two"><input id="cf1" autocomplete="given-name" placeholder="${opt("c_first")}" aria-label="${T("c_first")}" maxlength="60"><input id="cf2" autocomplete="family-name" placeholder="${opt("c_last")}" aria-label="${T("c_last")}" maxlength="60"></div>
     <input id="cfe" type="email" autocomplete="email" placeholder="${opt("c_email")}" aria-label="${T("c_email")}" maxlength="120">
     <textarea id="cfm" placeholder="${T(report?"r_msg":"c_msg")}" aria-label="${T(report?"r_msg":"c_msg")}" maxlength="5000"></textarea>
@@ -871,7 +909,7 @@ function tick(){
 }
 function share(){
   const g=G, sq = Array.from({length:MAX},(_,i)=> i<g.wrong.length ? (g.wrong[i]===SKIP_KEY?"⬛":"🟥") : (g.win&&i===g.wrong.length?"🟩":"⬜")).join("");
-  const txt = `Gomez Lyrics #${dayNo(g.day)} ${g.audioMode?"🎧":"📝"} ${g.win?g.wrong.length+1:"X"}/${MAX}\n${sq}\n${location.href.split(/[?#]/)[0]}`;
+  const txt = `Gomez Lyrics #${dayNo(g.day)} ${g.audioMode?"🎧":g.clip?"🎬":"📝"} ${g.win?g.wrong.length+1:"X"}/${MAX}\n${sq}\n${location.href.split(/[?#]/)[0]}`;
   const ok=()=>{ const b=$("share"); if(b){ b.textContent=T("copied"); setTimeout(()=>{ if($("share")) $("share").textContent=T("share"); },1600); } };
   if(navigator.share && matchMedia("(pointer: coarse)").matches) navigator.share({text:txt}).catch(()=>{});
   else if(navigator.clipboard) navigator.clipboard.writeText(txt).then(ok,()=>prompt("",txt));
@@ -968,6 +1006,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.hidden) return; i
 
 $("m-letra").onclick=()=>{ if(mode!=="letra"){ mode="letra"; drawModes(); resume(); } };
 $("m-ouvir").onclick=()=>{ if(mode!=="ouvir"){ mode="ouvir"; drawModes(); resume(); } };
+$("m-clipe").onclick=()=>{ if(mode!=="clipe"){ mode="clipe"; drawModes(); resume(); } };
 $("m-dle").onclick=()=>{ if(mode!=="dle"){ mode="dle"; drawModes(); resume(); } };
 $("hard").onchange=e=>{
   const on=e.target.checked, live=G&&G.audioMode&&!G.done;
