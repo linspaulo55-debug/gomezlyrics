@@ -101,6 +101,20 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .lang li button:hover,.lang li button[aria-checked=true]{background:var(--line);filter:none}
 .legal{max-width:520px;margin:10px auto 0;font-size:12px;line-height:1.5;color:var(--dim)}
 .legal a{color:var(--mute)}
+#contact{width:min(460px,calc(100vw - 32px));padding:30px 26px 24px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#contact::backdrop{background:rgba(6,5,4,.72);backdrop-filter:blur(3px)}
+#contact h2{margin:0 0 18px;font:italic 500 32px/1.1 "Cormorant Garamond",serif;text-align:center}
+#contact form{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:12px}
+#contact .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#contact input,#contact textarea{width:100%;box-sizing:border-box;text-align:start;font:15px Figtree,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18);color:var(--ink);min-height:46px}
+#contact textarea{min-height:130px;resize:vertical}
+#contact input:focus,#contact textarea:focus{border-color:var(--glow);outline:0}
+#contact .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+#contact .row{margin-top:6px}
+#contact .cst{margin:2px 0 0;min-height:20px;font-size:14px;text-align:center;color:var(--mute)}
+#contact .cst.bad{color:#f07a7a}
+#contact .done{text-align:center;font:italic 500 24px/1.3 "Cormorant Garamond",serif;margin:6px 0 4px}
+@media(max-width:420px){#contact .two{grid-template-columns:1fr}}
 #made a{color:var(--glow);text-decoration:none;font-weight:500;border-bottom:1px solid transparent;transition:border-color .2s}
 #made a:hover{border-bottom-color:var(--glow)}
 .modes{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:-14px 0 26px}
@@ -138,6 +152,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
   <div class="stats" id="stats"></div>
   <p class="small" id="made"></p>
   <p class="legal" id="legal"></p>
+  <dialog id="contact" aria-labelledby="ctitle"></dialog>
 </main>
 <div id="ytw" aria-hidden="true" style="position:fixed;left:-9999px;top:0;width:200px;height:200px;overflow:hidden;opacity:0;pointer-events:none"><div id="yt"></div></div>
 <script>
@@ -161,6 +176,7 @@ const LANGS = {
   line_hidden:i=>`line ${i} hidden`, won:n=>`Got it in ${n} ${n>1?"tries":"try"}`, lost:"Not this time",
   day_label:n=>`Daily song #${n}`, endless:"Endless mode", go_endless:"Endless mode →", back_daily:"← Daily song", next_in:t=>`Next daily song in <b>${t}</b>`, share:"Share", copied:"Copied!", st_daily:"Daily stats", st_endless:"Endless stats", endless_locked:"Finish today's song to unlock endless mode.",
   lotd:"Lyric of the day",
+  c_title:"Get in touch", c_first:"First name", c_last:"Last name", c_email:"Your email", c_msg:"Write your message…", c_send:"Send", c_cancel:"Cancel", c_close:"Close", c_sending:"Sending…", c_ok:"Message sent! Thank you 💛", c_err:"Couldn't send it. Try again in a bit.", c_fields:"Fill in your name, a valid email and a message.",
   next:"Next song", finding_audio:"🎧 finding the audio…", no_audio:"🎧 no audio for this song",
   ph:"Which song is it?", guess_aria:"Your guess", guess:"Guess", skip:"Skip", skip1:"Skip (+1s)", skipped:"Skipped",
   pick_list:"Pick a song from the list.", already:"You already guessed that one.", hard_locked:"Hard can only be turned off on the next song.",
@@ -180,6 +196,7 @@ const LANGS = {
   line_hidden:i=>`línea ${i} oculta`, won:n=>`Acertaste en ${n} ${n>1?"intentos":"intento"}`, lost:"Esta vez no",
   day_label:n=>`Canción del día #${n}`, endless:"Modo infinito", go_endless:"Modo infinito →", back_daily:"← Canción del día", next_in:t=>`Próxima canción del día en <b>${t}</b>`, share:"Compartir", copied:"¡Copiado!", st_daily:"Estadísticas del día", st_endless:"Estadísticas del modo infinito", endless_locked:"Termina la canción de hoy para desbloquear el modo infinito.",
   lotd:"Letra del día",
+  c_title:"Contacto", c_first:"Nombre", c_last:"Apellido", c_email:"Tu email", c_msg:"Escribe tu mensaje…", c_send:"Enviar", c_cancel:"Cancelar", c_close:"Cerrar", c_sending:"Enviando…", c_ok:"¡Mensaje enviado! Gracias 💛", c_err:"No se pudo enviar. Inténtalo de nuevo en un rato.", c_fields:"Completa tu nombre, un email válido y un mensaje.",
   next:"Siguiente canción", finding_audio:"🎧 buscando el audio…", no_audio:"🎧 no hay audio para esta canción",
   ph:"¿Qué canción es?", guess_aria:"Tu respuesta", guess:"Adivinar", skip:"Saltar", skip1:"Saltar (+1s)", skipped:"Saltada",
   pick_list:"Elige una canción de la lista.", already:"Ya probaste esa.", hard_locked:"El modo difícil solo se puede quitar en la siguiente canción.",
@@ -199,6 +216,7 @@ const LANGS = {
   line_hidden:i=>`linha ${i} escondida`, won:n=>`Acertou em ${n} ${n>1?"tentativas":"tentativa"}`, lost:"Não foi dessa vez",
   day_label:n=>`Música do dia #${n}`, endless:"Modo infinito", go_endless:"Modo infinito →", back_daily:"← Música do dia", next_in:t=>`Próxima música do dia em <b>${t}</b>`, share:"Compartilhar", copied:"Copiado!", st_daily:"Estatísticas do dia", st_endless:"Estatísticas do modo infinito", endless_locked:"Termina a música de hoje pra liberar o modo infinito.",
   lotd:"Frase do dia",
+  c_title:"Fale comigo", c_first:"Nome", c_last:"Sobrenome", c_email:"Seu e-mail", c_msg:"Escreve sua mensagem…", c_send:"Enviar", c_cancel:"Cancelar", c_close:"Fechar", c_sending:"Enviando…", c_ok:"Mensagem enviada! Valeu 💛", c_err:"Não deu pra enviar. Tenta de novo daqui a pouco.", c_fields:"Preenche seu nome, um e-mail válido e a mensagem.",
   next:"Próxima música", finding_audio:"🎧 procurando o áudio…", no_audio:"🎧 sem áudio pra essa música",
   ph:"Qual é a música?", guess_aria:"Seu palpite", guess:"Chutar", skip:"Pular", skip1:"Pular (+1s)", skipped:"Pulou",
   pick_list:"Escolhe uma música da lista.", already:"Você já chutou essa.", hard_locked:"O Hard só pode ser desligado na próxima música.",
@@ -220,7 +238,8 @@ function applyLang(){
   $("m-letra").textContent=T("m_lyrics"); $("m-ouvir").textContent=T("m_listen");
   document.querySelector(".seg").setAttribute("aria-label",T("m_aria"));
   $("made").innerHTML=T("made",'<span style="color:var(--ink)">\u2665\ufe0e</span>');
-  $("legal").innerHTML=T("legal",x=>`<a href="https://lrclib.net">${x}</a>`,x=>`<a href="mailto:ask@gomezlyrics.com?subject=Gomez%20Lyrics">${x}</a>`);
+  $("legal").innerHTML=T("legal",x=>`<a href="https://lrclib.net">${x}</a>`,x=>`<a href="#" id="clink">${x}</a>`);
+  $("clink").onclick=e=>{ e.preventDefault(); openContact(); };
   $("langbtn").innerHTML=FLAGS[lang]; $("langbtn").setAttribute("aria-label","Language: "+LANGS[lang].name);
   $("langmenu").innerHTML=Object.keys(LANGS).map(k=>`<li><button type="button" role="menuitemradio" aria-checked="${k===lang}" data-l="${k}">${FLAGS[k]}<span>${LANGS[k].name}</span></button></li>`).join("");
 }
@@ -611,6 +630,32 @@ function drawLotd(){
     }
     lotdBusy=false; if(LOTD&&LOTD.day===d) drawLotd();
   })();
+}
+
+// formulário de contato: envia pela Cloudflare (worker.js) direto pro e-mail da vivi
+const CONTACT_API = /(^|\.)gomezlyrics\.com$|^localhost$|^127\./.test(location.hostname) ? "/api/contact" : "https://gomezlyrics.com/api/contact";
+function openContact(){
+  const d=$("contact"), t0=Date.now();
+  d.innerHTML=`<h2 id="ctitle">${T("c_title")}</h2><form id="cform" novalidate>
+    <div class="two"><input id="cf1" autocomplete="given-name" placeholder="${T("c_first")}" aria-label="${T("c_first")}" maxlength="60" required><input id="cf2" autocomplete="family-name" placeholder="${T("c_last")}" aria-label="${T("c_last")}" maxlength="60"></div>
+    <input id="cfe" type="email" autocomplete="email" placeholder="${T("c_email")}" aria-label="${T("c_email")}" maxlength="120" required>
+    <textarea id="cfm" placeholder="${T("c_msg")}" aria-label="${T("c_msg")}" maxlength="5000" required></textarea>
+    <input class="hp" id="cfw" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="cst" id="cst" role="status"></p>
+    <div class="row"><button type="button" class="ghost" id="ccancel">${T("c_cancel")}</button><button id="csend">${T("c_send")}</button></div></form>`;
+  $("ccancel").onclick=()=>d.close();
+  d.onclick=e=>{ if(e.target===d) d.close(); };
+  $("cform").onsubmit=async e=>{
+    e.preventDefault();
+    const v={first:$("cf1").value.trim(), last:$("cf2").value.trim(), email:$("cfe").value.trim(), msg:$("cfm").value.trim(), website:$("cfw").value, t:Date.now()-t0};
+    const st=$("cst"); st.className="cst";
+    if(!v.first || !v.msg || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)){ st.className="cst bad"; st.textContent=T("c_fields"); return; }
+    const b=$("csend"); b.disabled=true; b.textContent=T("c_sending");
+    let ok=false; try{ const r=await fetch(CONTACT_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)}); ok=r.ok && (await r.json()).ok; }catch(err){}
+    if(ok){ d.innerHTML=`<p class="done">${T("c_ok")}</p><div class="row"><button type="button" id="cclose">${T("c_close")}</button></div>`; $("cclose").onclick=()=>d.close(); $("cclose").focus(); }
+    else { b.disabled=false; b.textContent=T("c_send"); st.className="cst bad"; st.textContent=T("c_err"); }
+  };
+  d.showModal(); if(!matchMedia("(pointer: coarse)").matches) $("cf1").focus();
 }
 
 function drawView(){
