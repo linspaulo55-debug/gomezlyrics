@@ -259,7 +259,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 <main>
   <header><svg class="key" viewBox="0 0 46 74" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d2a8"/><stop offset="1" stop-color="#c9724f"/></linearGradient></defs><path fill="url(#kg)" d="M23 0a19 19 0 0 1 9.6 35.4L40 74H6l7.4-38.6A19 19 0 0 1 23 0z"/></svg><h1>Gomez <i>Lyrics</i></h1></header>
   <p class="sub" id="sub"></p>
-  <div class="modes"><div class="seg" role="group" aria-label="Mode"><button type="button" id="m-letra">Lyrics</button><button type="button" id="m-ouvir">Listen</button><button type="button" id="m-clipe">Clip</button><button type="button" id="m-dle">Gomezdle</button></div><label class="hard" id="hardw"><input type="checkbox" id="hard"> Hard</label></div>
+  <div class="modes"><div class="seg" role="group" aria-label="Mode"><button type="button" id="m-letra">Lyricdle</button><button type="button" id="m-ouvir">Heardle</button><button type="button" id="m-clipe">Clipdle</button><button type="button" id="m-dle">Gomezdle</button></div><label class="hard" id="hardw"><input type="checkbox" id="hard"> Hard</label></div>
   <div class="card" id="game"><p>Loading…</p></div>
   <div class="rep"><button type="button" class="lnk" id="rbtn"></button></div>
   <div class="stats" id="stats"></div>
@@ -277,7 +277,7 @@ const okArtist = (song,name) => /selena gomez/i.test(name) || norm(name).include
 const VIVI = `<a href="https://x.com/vi_vicio" target="_blank" rel="noopener">vivi</a>`;
 const LANGS = {
  en:{name:"English",
-  m_lyrics:"Lyrics", m_listen:"Listen", m_clip:"Clip", m_aria:"Mode", frame:n=>`Frame ${n}`, clip_hint:"Hint", watch:"Watch the music video", r_t6:"The frame is wrong or doesn't load", loading:"Loading…",
+  m_lyrics:"Lyricdle", m_listen:"Heardle", m_clip:"Clipdle", m_aria:"Mode", frame:n=>`Frame ${n}`, clip_hint:"Hint", watch:"Watch the music video", r_t6:"The frame is wrong or doesn't load", loading:"Loading…",
   games:"Played", wins:"Wins", streak:"Streak", best:"Best",
   stop:"Stop", listen_n:n=>`Listen ${n}`, stop_listening:"Stop listening", listen_song:"Play the song", listen_preview:"Play the preview", playing:"Playing",
   sound_on:"Unmute", sound_off:"Mute",
@@ -298,7 +298,7 @@ const LANGS = {
   legal:(l,c)=>`Made by fans, for fans. A non-profit project with no connection to Selena Gomez, her labels or Disney. All songs, lyrics and recordings belong to their artists, songwriters and rights holders. <span class="lg2">Own some of this content and want it removed? ${c("Get in touch")}.</span>`
  },
  es:{name:"Español",
-  m_lyrics:"Letra", m_listen:"Escuchar", m_clip:"Videoclip", m_aria:"Modo", frame:n=>`Escena ${n}`, clip_hint:"Pista", watch:"Ver el videoclip", r_t6:"La escena está mal o no carga", loading:"Cargando…",
+  m_lyrics:"Lyricdle", m_listen:"Heardle", m_clip:"Clipdle", m_aria:"Modo", frame:n=>`Escena ${n}`, clip_hint:"Pista", watch:"Ver el videoclip", r_t6:"La escena está mal o no carga", loading:"Cargando…",
   games:"Partidas", wins:"Victorias", streak:"Racha", best:"Récord",
   stop:"Parar", listen_n:n=>`Escuchar ${n}`, stop_listening:"Dejar de escuchar", listen_song:"Escuchar la canción", listen_preview:"Escuchar el adelanto", playing:"Sonando",
   sound_on:"Activar sonido", sound_off:"Silenciar",
@@ -319,7 +319,7 @@ const LANGS = {
   legal:(l,c)=>`Hecho por fans, para fans. Proyecto sin fines de lucro y sin relación con Selena Gomez, sus discográficas ni Disney. Todas las canciones, letras y grabaciones pertenecen a sus artistas, compositores y titulares de derechos. <span class="lg2">¿Tienes derechos sobre algún contenido y quieres que lo quitemos? ${c("Escríbenos")}.</span>`
  },
  pt:{name:"Português",
-  m_lyrics:"Letra", m_listen:"Ouvir", m_clip:"Clipe", m_aria:"Modo", frame:n=>`Cena ${n}`, clip_hint:"Dica", watch:"Ver o clipe", r_t6:"A cena está errada ou não carrega", loading:"Carregando…",
+  m_lyrics:"Lyricdle", m_listen:"Heardle", m_clip:"Clipdle", m_aria:"Modo", frame:n=>`Cena ${n}`, clip_hint:"Dica", watch:"Ver o clipe", r_t6:"A cena está errada ou não carrega", loading:"Carregando…",
   games:"Jogos", wins:"Vitórias", streak:"Sequência", best:"Recorde",
   stop:"Parar", listen_n:n=>`Ouvir ${n}`, stop_listening:"Parar de ouvir", listen_song:"Ouvir a música", listen_preview:"Ouvir a prévia", playing:"Tocando",
   sound_on:"Ligar o som", sound_off:"Tirar o som",
@@ -912,7 +912,7 @@ function tick(){
 }
 function share(){
   const g=G, sq = Array.from({length:MAX},(_,i)=> i<g.wrong.length ? (g.wrong[i]===SKIP_KEY?"⬛":"🟥") : (g.win&&i===g.wrong.length?"🟩":"⬜")).join("");
-  const txt = `Gomez Lyrics #${dayNo(g.day)} ${g.audioMode?"🎧":g.clip?"🎬":"📝"} ${g.win?g.wrong.length+1:"X"}/${MAX}\n${sq}\n${location.href.split(/[?#]/)[0]}`;
+  const txt = `${T(g.audioMode?"m_listen":g.clip?"m_clip":"m_lyrics")} #${dayNo(g.day)} ${g.audioMode?"🎧":g.clip?"🎬":"📝"} ${g.win?g.wrong.length+1:"X"}/${MAX}\n${sq}\n${location.href.split(/[?#]/)[0]}`;
   const ok=()=>{ const b=$("share"); if(b){ b.textContent=T("copied"); setTimeout(()=>{ if($("share")) $("share").textContent=T("share"); },1600); } };
   if(navigator.share && matchMedia("(pointer: coarse)").matches) navigator.share({text:txt}).catch(()=>{});
   else if(navigator.clipboard) navigator.clipboard.writeText(txt).then(ok,()=>prompt("",txt));
