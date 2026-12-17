@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0c0a09">
 <meta name="claude:search" content="Jogo de adivinhar músicas da Selena Gomez pela letra ou ouvindo trechos curtos, estilo Heardle: a cada erro aparece mais um verso ou mais um segundo de áudio, com modo hard. Visual escuro com uma fechadura dourada, em inglês, espanhol ou português.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Figtree:wght@400;600&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Figtree:wght@400;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0c0a09;--card:#17120f;--ink:#f3e9dc;--mute:#a8988a;--dim:#5e5249;--acc:#d2232f;--glow:#e7b07e;--ok:#e7b07e;--line:#2c241f}
 *{box-sizing:border-box;min-width:0}
@@ -174,11 +174,12 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
   box-shadow:inset 0 0 0 1px rgba(120,90,60,.12),0 2px 3px rgba(0,0,0,.35),0 14px 28px rgba(0,0,0,.45)}
 .clipb{position:absolute;top:-15px;left:50%;width:96px;height:28px;margin-left:-48px;border-radius:7px 7px 4px 4px;background:linear-gradient(180deg,#f0d49c,#c99c57 45%,#8f6630);box-shadow:inset 0 1px 0 rgba(255,250,235,.6),0 3px 6px rgba(0,0,0,.45)}
 .clipb::after{content:"";position:absolute;left:50%;top:6px;width:30px;height:8px;margin-left:-15px;border-radius:4px;background:rgba(70,45,20,.55);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
-.card.ly .lines{margin:0;color:#2a2233;font:400 25px/1.34 "Bodoni Moda",Didot,"Bodoni 72",serif;letter-spacing:-.01em}
-.card.ly .lines li{padding:10px 4px 6px;border-bottom:1px solid rgba(90,62,44,.2)}
+.card.ly .lines{margin:0;color:#2a2233;font:400 23px/1.4 "Playfair Display",Georgia,serif;letter-spacing:0}
+.card.ly .lines li{padding:8px 4px}
+.card.ly .lines li.hid{border-bottom:1px solid rgba(90,62,44,.2)}
 .card.ly .lines li.hid{padding:20px 0}
 .card.ly .lines li.hid::before{display:none}
-@media(max-width:480px){.card.ly .lines{font-size:23px}.card.ly{padding:16px 14px 16px}.sheet{margin:22px 2px 20px;padding:26px 16px 18px}}
+@media(max-width:480px){.card.ly .lines{font-size:20px}.card.ly{padding:16px 14px 16px}.sheet{margin:22px 2px 20px;padding:26px 16px 18px}}
 
 .cbar{position:relative;width:100%;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .cbar .un{position:absolute;inset:0 auto 0 0;background:rgba(231,176,126,.28)}
