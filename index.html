@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0c0a09">
-<meta name="claude:search" content="Jogo de adivinhar músicas da Selena Gomez pela letra, estilo Heardle: aparece um verso e, a cada erro, mais um, com dica de áudio. Visual de carta de amor vintage em papel sépia com vermelho.">
+<meta name="claude:search" content="Jogo de adivinhar músicas da Selena Gomez pela letra ou ouvindo trechos curtos, estilo Heardle: a cada erro aparece mais um verso ou mais um segundo de áudio, com modo hard. Visual de carta de amor vintage em papel sépia com vermelho.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -78,13 +78,34 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .stats b{font:400 26px/1.2 Figtree,sans-serif;color:var(--ink);display:block}
 .small{font-size:13px;color:var(--dim);margin-top:26px}
 .err{color:var(--acc)}
+.modes{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:-14px 0 26px}
+.seg{display:inline-flex;padding:4px;border:1px solid var(--line);border-radius:999px;background:#120e0c}
+.seg button{min-height:40px;padding:8px 20px;background:transparent;color:var(--mute);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hard{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 6px;color:var(--mute);font-size:14px;cursor:pointer;user-select:none}
+.hard input{appearance:none;-webkit-appearance:none;width:42px;height:24px;min-height:0;flex:none;margin:0;padding:0;border:1px solid var(--dim);border-radius:999px;background:transparent;position:relative;cursor:pointer;transition:background .2s,border-color .2s}
+.hard input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--mute);transition:transform .2s,background .2s}
+.hard input:checked{background:var(--acc);border-color:var(--acc)}
+.hard input:checked::after{transform:translateX(18px);background:#fff}
+.hard input:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+.hard[hidden]{display:none}
+.clip{display:grid;justify-items:center;gap:18px;margin:4px 0 6px}
+.clip .pp{width:84px;height:84px;min-height:84px;box-shadow:0 0 40px rgba(231,176,126,.25)}
+.clip .pp svg{width:34px;height:34px}
+.cbar{position:relative;width:100%;max-width:440px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.cbar .un{position:absolute;inset:0 auto 0 0;background:rgba(231,176,126,.28)}
+.cbar .pos{position:absolute;inset:0 auto 0 0;width:0;background:var(--glow)}
+.cbar .tick{position:absolute;top:0;bottom:0;width:2px;background:var(--card)}
+.csec{font:500 22px/1 "Cormorant Garamond",serif;color:var(--mute)}
+.csec b{color:var(--ink);font-weight:600}
 @media(max-width:480px){h1{font-size:42px}.card{padding:88px 16px 22px}.lines{font-size:22px}.stats div{padding:0 10px}}
 </style>
 </head>
 <body>
 <main>
   <header><svg class="key" viewBox="0 0 46 74" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d2a8"/><stop offset="1" stop-color="#c9724f"/></linearGradient></defs><path fill="url(#kg)" d="M23 0a19 19 0 0 1 9.6 35.4L40 74H6l7.4-38.6A19 19 0 0 1 23 0z"/></svg><h1>Gomez <i>Lyrics</i></h1></header>
-  <p class="sub">Adivinha a música da Selena (solo, The Scene e feats) pela letra. 5 chances, uma linha nova a cada erro.</p>
+  <p class="sub" id="sub"></p>
+  <div class="modes"><div class="seg" role="group" aria-label="Modo"><button type="button" id="m-letra">Letra</button><button type="button" id="m-ouvir">Ouvir</button></div><label class="hard" id="hardw"><input type="checkbox" id="hard"> Hard</label></div>
   <div class="card" id="game"><p>Carregando…</p></div>
   <div class="stats" id="stats"></div>
   <p class="small">As letras são buscadas na hora no lrclib.net. Precisa de internet. Se uma música não for encontrada, o jogo sorteia outra.</p>
@@ -102,10 +123,28 @@ const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = id => document.getElementById(id);
 
-let S; try{S=JSON.parse(localStorage.getItem("gomezlyrics")||"")}catch(e){}
-S = S||{played:0,won:0,streak:0,best:0};
-const save = ()=>{try{localStorage.setItem("gomezlyrics",JSON.stringify(S))}catch(e){}};
-const drawStats = ()=>{$("stats").innerHTML=[["Jogos",S.played],["Vitórias",S.won],["Sequência",S.streak],["Recorde",S.best]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join("")};
+let ALL; try{ALL=JSON.parse(localStorage.getItem("gomezlyrics")||"")}catch(e){}
+if(ALL && "played" in ALL) ALL={letra:ALL};
+ALL = ALL||{};
+let mode="letra", hard=false;
+try{ const m=JSON.parse(localStorage.getItem("gomezlyrics-mode")||"{}"); if(m.mode==="ouvir") mode="ouvir"; hard=!!m.hard; }catch(e){}
+const key = ()=> mode==="letra" ? "letra" : (hard ? "hard" : "ouvir");
+const st = ()=> ALL[key()] || (ALL[key()]={played:0,won:0,streak:0,best:0});
+const save = ()=>{try{localStorage.setItem("gomezlyrics",JSON.stringify(ALL))}catch(e){}};
+const drawStats = ()=>{const S=st(); $("stats").innerHTML=[["Jogos",S.played],["Vitórias",S.won],["Sequência",S.streak],["Recorde",S.best]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join("")};
+const START = ()=> hard ? .5 : 1;
+const clipSecs = ()=> START() + G.wrong.length;
+const fmt = n => String(n).replace(".",",")+"s";
+function drawModes(){
+  $("m-letra").setAttribute("aria-pressed", mode==="letra");
+  $("m-ouvir").setAttribute("aria-pressed", mode==="ouvir");
+  $("hardw").hidden = mode!=="ouvir"; $("hard").checked = hard;
+  $("sub").textContent = mode==="letra"
+    ? "Adivinha a música da Selena (solo, The Scene, Disney e feats) pela letra. 5 chances, uma linha nova a cada erro."
+    : `Adivinha a música da Selena ouvindo. Começa com ${fmt(START())} e ganha +1s a cada erro. 5 chances.`;
+  try{localStorage.setItem("gomezlyrics-mode",JSON.stringify({mode,hard}))}catch(e){}
+  drawStats();
+}
 
 let G = null, recent = [];
 const audio = new Audio();
@@ -116,7 +155,21 @@ const IC = {
   vol:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   mute:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4z"/><path d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
 };
+let clipT=null;
+function syncClip(){ const b=$("cplay"); if(b){ const on=!audio.paused; b.innerHTML=on?IC.stop:IC.play; b.setAttribute("aria-label", on?"Parar":`Ouvir ${fmt(clipSecs())}`); } }
+function playClip(){
+  if(!G||!G.preview) return;
+  if(!audio.paused){ audio.pause(); return; }
+  const secs=clipSecs(), total=START()+MAX-1;
+  if(audio.src!==G.preview) audio.src=G.preview;
+  audio.currentTime=0; audio.play().catch(()=>{});
+  cancelAnimationFrame(clipT);
+  const tick=()=>{ const p=$("cpos"); if(p) p.style.width=Math.min(audio.currentTime,secs)/total*100+"%";
+    if(audio.currentTime>=secs){ audio.pause(); return; } if(!audio.paused) clipT=requestAnimationFrame(tick); };
+  audio.addEventListener("playing",()=>{clipT=requestAnimationFrame(tick)},{once:true});
+}
 const syncPlay = ()=>{
+  syncClip();
   const b=$("play"); if(!b) return;
   const on=!audio.paused;
   b.innerHTML = on?IC.stop:IC.play; b.setAttribute("aria-label", on?"Parar de ouvir":"Ouvir a música");
@@ -145,7 +198,7 @@ function itunes(song){
     document.body.appendChild(sc);
   });
 }
-function stopAudio(){ audio.pause(); }
+function stopAudio(){ audio.pause(); cancelAnimationFrame(clipT); }
 function togglePlay(){
   if(!G||!G.preview) return;
   if(!audio.paused){ audio.pause(); return; }
@@ -183,14 +236,28 @@ function pickLines(text, title){
   return lines.slice(s, s+MAX);
 }
 
+let gameId=0;
+function pickSong(){
+  let song; do{ song = SONGS[Math.floor(Math.random()*SONGS.length)] }while(recent.includes(song.t) && recent.length < SONGS.length);
+  recent = [song.t,...recent].slice(0,20); return song;
+}
 async function newGame(manual){
   stopAudio();
   $("game").innerHTML = `<p>Sorteando uma música…</p>`;
   if(manual){ G = {song:manual.song, lines:manual.lines, shown:1, wrong:[], done:false}; loadPreview(); return render(); }
+  const my = ++gameId;
+  if(mode==="ouvir"){
+    for(let n=0;n<10;n++){
+      const song = pickSong();
+      const u = await itunes(song); if(my!==gameId) return;
+      if(u){ G = {song, preview:u, audioMode:true, shown:1, wrong:[], done:false}; return render(); }
+    }
+    $("game").innerHTML = `<p class="err">Não consegui buscar o áudio (sem internet ou o iTunes não respondeu).</p><div class="row"><button id="retry">Tentar de novo</button></div>`;
+    $("retry").onclick=()=>newGame(); return;
+  }
   for(let n=0;n<8;n++){
-    let song; do{ song = SONGS[Math.floor(Math.random()*SONGS.length)] }while(recent.includes(song.t) && recent.length < SONGS.length);
-    recent = [song.t,...recent].slice(0,20);
-    const txt = await fetchLyrics(song);
+    const song = pickSong();
+    const txt = await fetchLyrics(song); if(my!==gameId) return;
     const lines = txt && pickLines(txt, song.t);
     if(lines){ G = {song, lines, shown:1, wrong:[], done:false}; loadPreview(); return render(); }
   }
@@ -209,15 +276,25 @@ function bindPlay(){
 }
 function render(){
   const {lines,shown,wrong,done,song,win} = G;
-  const vis = done ? lines.length : shown;
+  let top;
+  if(G.audioMode){
+    const total=START()+MAX-1, secs=clipSecs();
+    top = done ? "" : `<div class="clip"><button type="button" class="pp" id="cplay"></button>
+      <div class="cbar"><i class="un" style="width:${secs/total*100}%"></i><i class="pos" id="cpos"></i>${Array.from({length:MAX-1},(_,i)=>`<i class="tick" style="left:${(START()+i)/total*100}%"></i>`).join("")}</div>
+      <p class="csec">Você pode ouvir <b>${fmt(secs)}</b></p></div>`;
+  } else {
+    const vis = done ? lines.length : shown;
+    top = `<ul class="lines">${lines.map((l,i)=> i<vis ? `<li class="${i===vis-1&&!done?"new":""}">${esc(l)}</li>` : `<li class="hid" aria-label="linha ${i+1} escondida"></li>`).join("")}</ul>`;
+  }
   $("game").innerHTML = `
-  <ul class="lines">${lines.map((l,i)=> i<vis ? `<li class="${i===vis-1&&!done?"new":""}">${esc(l)}</li>` : `<li class="hid" aria-label="linha ${i+1} escondida"></li>`).join("")}</ul>
+  ${top}
   <div class="dots">${Array.from({length:MAX},(_,i)=>`<span class="${i<wrong.length?"x":(win&&i===wrong.length?"y":"")}">${i<wrong.length?XI:""}</span>`).join("")}</div>
   ${done ? `<p class="msg">${win?`Acertou em ${wrong.length+1} ${wrong.length?"tentativas":"tentativa"}`:"Não foi dessa vez"}<b>${esc(song.t)}</b><span>${esc(song.a)}${song.al&&song.al!=="Singles"&&song.al!=="Feat"?` · ${esc(song.al)}`:""}</span></p>
      <div class="row"><button id="again">Próxima música</button></div>${G.preview?`<div class="player"><button type="button" class="pp" id="play"></button><div class="pinfo"><span id="ptxt"></span><div class="bar"><i id="prog"></i></div></div><button type="button" class="ic" id="mute"></button><input type="range" id="vol" min="0" max="1" step="0.05" value="${audio.volume}" aria-label="Volume"></div>`:G.preview===undefined?`<p class="small">🎧 procurando o áudio…</p>`:`<p class="small">🎧 sem áudio pra essa música</p>`}`
-  : `<form id="f" autocomplete="off"><input id="g" placeholder="Qual é a música?" aria-label="Seu palpite"><button>Chutar</button><button type="button" class="ghost" id="skip">Pular</button></form><p class="note" id="note" role="status"></p><ul class="sug" id="sug"></ul>`}
+  : `<form id="f" autocomplete="off"><input id="g" placeholder="Qual é a música?" aria-label="Seu palpite"><button>Chutar</button><button type="button" class="ghost" id="skip">${G.audioMode?"Pular (+1s)":"Pular"}</button></form><p class="note" id="note" role="status"></p><ul class="sug" id="sug"></ul>`}
   <ul class="hist">${wrong.map(w=>`<li>${XI}${esc(w)}</li>`).join("")}</ul>`;
   bindPlay();
+  const cp=$("cplay"); if(cp){ cp.onclick=playClip; syncClip(); }
   if(done){ $("again").onclick=()=>newGame(); $("again").focus(); return; }
   const g=$("g"), sug=$("sug"); let sel=-1, opts=[];
   const tried=new Set(wrong.map(norm));
@@ -239,18 +316,22 @@ function render(){
 }
 
 function guess(v){
+  stopAudio();
   if(norm(v)===norm(G.song.t)){ G.win=true; finish(); return; }
   G.wrong.push(v);
   if(G.wrong.length>=MAX){ G.win=false; finish(); return; }
   G.shown = Math.min(MAX, G.shown+1); render();
 }
 function finish(){
-  G.done=true; S.played++;
+  G.done=true; const S=st(); S.played++;
   if(G.win){S.won++;S.streak++;S.best=Math.max(S.best,S.streak)} else S.streak=0;
   save(); drawStats(); render();
 }
 
-drawStats(); newGame();
+$("m-letra").onclick=()=>{ if(mode!=="letra"){ mode="letra"; drawModes(); newGame(); } };
+$("m-ouvir").onclick=()=>{ if(mode!=="ouvir"){ mode="ouvir"; drawModes(); newGame(); } };
+$("hard").onchange=e=>{ hard=e.target.checked; drawModes(); newGame(); };
+drawModes(); newGame();
 }
 </script>
 </body>
