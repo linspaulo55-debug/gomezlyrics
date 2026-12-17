@@ -73,8 +73,18 @@ button:focus-visible,textarea:focus-visible,.player input:focus-visible{outline:
 .player input[type=range]:focus-visible{outline:2px solid var(--glow);outline-offset:6px}
 @media(max-width:400px){.player input[type=range]{flex-basis:56px;width:56px}.player{gap:8px}}
 textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--ink)}
-.stats{display:flex;justify-content:center;margin:34px 0 0;font-size:13px;color:var(--mute)}
-.stats div{padding:0 18px;border-left:1px solid var(--line)}.stats div:first-child{border:0}
+.stats{margin:34px 0 0;font-size:13px;color:var(--mute)}
+.stats .nums{display:flex;justify-content:center}
+.sttl{margin:0 0 10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.nums div{padding:0 18px;border-left:1px solid var(--line)}.nums div:first-child{border:0}
+.dist{max-width:300px;margin:18px auto 0;display:grid;gap:4px}
+.dist div{display:flex;align-items:center;gap:8px}.dist span{width:12px;font-size:12px;color:var(--mute)}
+.dist i{font-style:normal;font-size:11px;text-align:right;padding:1px 6px;border-radius:3px;background:var(--line);color:var(--ink);box-sizing:border-box}
+.dist i.me{background:var(--acc)}
+.view{display:flex;justify-content:center;align-items:baseline;gap:14px;margin:0 0 14px;font:italic 500 20px/1.2 "Cormorant Garamond",serif;color:var(--glow)}
+.lnk{background:none;border:0;padding:0;font:500 13px Figtree,sans-serif;color:var(--mute);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lnk:hover{color:var(--ink)}
+.cd{margin-top:14px}.cd b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
 .stats b{font:400 26px/1.2 Figtree,sans-serif;color:var(--ink);display:block}
 .small{font-size:13px;color:var(--dim);margin-top:26px}
 .err{color:var(--acc)}
@@ -109,7 +119,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .csec{font:500 22px/1 "Cormorant Garamond",serif;color:var(--mute)}
 .csec b{color:var(--ink);font-weight:600}
 @media(max-width:600px){#f input{flex:1 1 100%}#f button{flex:1 1 0}}
-@media(max-width:480px){h1{font-size:42px}.card{padding:88px 16px 22px}.lines{font-size:22px}.stats div{padding:0 10px}}
+@media(max-width:480px){h1{font-size:42px}.card{padding:88px 16px 22px}.lines{font-size:22px}.nums div{padding:0 10px}}
 </style>
 </head>
 <body>
@@ -118,6 +128,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
   <header><svg class="key" viewBox="0 0 46 74" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d2a8"/><stop offset="1" stop-color="#c9724f"/></linearGradient></defs><path fill="url(#kg)" d="M23 0a19 19 0 0 1 9.6 35.4L40 74H6l7.4-38.6A19 19 0 0 1 23 0z"/></svg><h1>Gomez <i>Lyrics</i></h1></header>
   <p class="sub" id="sub"></p>
   <div class="modes"><div class="seg" role="group" aria-label="Mode"><button type="button" id="m-letra">Lyrics</button><button type="button" id="m-ouvir">Listen</button></div><label class="hard" id="hardw"><input type="checkbox" id="hard"> Hard</label></div>
+  <div class="view" id="view"></div>
   <div class="card" id="game"><p>Loading…</p></div>
   <div class="stats" id="stats"></div>
   <p class="small" id="made"></p>
@@ -145,6 +156,7 @@ const LANGS = {
   song_name:"Song title", paste:"Paste the lyrics here", play_this:"Play with these",
   can_listen:n=>`You can listen to <b>${n}</b>`, mid_note:"Couldn't play this one from YouTube, so the clip is from the middle of the song (iTunes preview).",
   line_hidden:i=>`line ${i} hidden`, won:n=>`Got it in ${n} ${n>1?"tries":"try"}`, lost:"Not this time",
+  day_label:n=>`Daily song #${n}`, endless:"Endless mode", go_endless:"Endless mode →", back_daily:"← Daily song", next_in:t=>`Next daily song in <b>${t}</b>`, share:"Share", copied:"Copied!", st_daily:"Daily stats", st_endless:"Endless stats", endless_locked:"Finish today's song to unlock endless mode.",
   next:"Next song", finding_audio:"🎧 finding the audio…", no_audio:"🎧 no audio for this song",
   ph:"Which song is it?", guess_aria:"Your guess", guess:"Guess", skip:"Skip", skip1:"Skip (+1s)", skipped:"Skipped",
   pick_list:"Pick a song from the list.", already:"You already guessed that one.", hard_locked:"Hard can only be turned off on the next song.",
@@ -165,6 +177,7 @@ const LANGS = {
   song_name:"Nombre de la canción", paste:"Pega la letra aquí", play_this:"Jugar con esta",
   can_listen:n=>`Puedes escuchar <b>${n}</b>`, mid_note:"No se pudo reproducir desde YouTube, así que el fragmento es de la mitad de la canción (adelanto de iTunes).",
   line_hidden:i=>`línea ${i} oculta`, won:n=>`Acertaste en ${n} ${n>1?"intentos":"intento"}`, lost:"Esta vez no",
+  day_label:n=>`Canción del día #${n}`, endless:"Modo infinito", go_endless:"Modo infinito →", back_daily:"← Canción del día", next_in:t=>`Próxima canción del día en <b>${t}</b>`, share:"Compartir", copied:"¡Copiado!", st_daily:"Estadísticas del día", st_endless:"Estadísticas del modo infinito", endless_locked:"Termina la canción de hoy para desbloquear el modo infinito.",
   next:"Siguiente canción", finding_audio:"🎧 buscando el audio…", no_audio:"🎧 no hay audio para esta canción",
   ph:"¿Qué canción es?", guess_aria:"Tu respuesta", guess:"Adivinar", skip:"Saltar", skip1:"Saltar (+1s)", skipped:"Saltada",
   pick_list:"Elige una canción de la lista.", already:"Ya probaste esa.", hard_locked:"El modo difícil solo se puede quitar en la siguiente canción.",
@@ -185,6 +198,7 @@ const LANGS = {
   song_name:"Nome da música", paste:"Cole a letra aqui", play_this:"Jogar com essa",
   can_listen:n=>`Você pode ouvir <b>${n}</b>`, mid_note:"Não deu pra tocar essa do YouTube, então o trecho é do meio da música (prévia do iTunes).",
   line_hidden:i=>`linha ${i} escondida`, won:n=>`Acertou em ${n} ${n>1?"tentativas":"tentativa"}`, lost:"Não foi dessa vez",
+  day_label:n=>`Música do dia #${n}`, endless:"Modo infinito", go_endless:"Modo infinito →", back_daily:"← Música do dia", next_in:t=>`Próxima música do dia em <b>${t}</b>`, share:"Compartilhar", copied:"Copiado!", st_daily:"Estatísticas do dia", st_endless:"Estatísticas do modo infinito", endless_locked:"Termina a música de hoje pra liberar o modo infinito.",
   next:"Próxima música", finding_audio:"🎧 procurando o áudio…", no_audio:"🎧 sem áudio pra essa música",
   ph:"Qual é a música?", guess_aria:"Seu palpite", guess:"Chutar", skip:"Pular", skip1:"Pular (+1s)", skipped:"Pulou",
   pick_list:"Escolhe uma música da lista.", already:"Você já chutou essa.", hard_locked:"O Hard só pode ser desligado na próxima música.",
@@ -220,13 +234,31 @@ const $ = id => document.getElementById(id);
 let ALL; try{ALL=JSON.parse(localStorage.getItem("gomezlyrics")||"")}catch(e){}
 if(ALL && "played" in ALL) ALL={letra:ALL};
 ALL = ALL||{};
-let mode="letra", hard=false;
-try{ const m=JSON.parse(localStorage.getItem("gomezlyrics-mode")||"{}"); if(m.mode==="ouvir") mode="ouvir"; hard=!!m.hard; }catch(e){}
+let mode="letra", hard=false, view="daily";
+try{ const m=JSON.parse(localStorage.getItem("gomezlyrics-mode")||"{}"); if(m.mode==="ouvir") mode="ouvir"; hard=!!m.hard; if(m.view==="endless") view="endless"; }catch(e){}
+// desafio do dia: mesmo dia local = mesma música pra todo mundo
+const dayOf = d => Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const today = ()=> dayOf(new Date());
+const DAY0 = 20804; // 17/12/2026 = #1
+const dayNo = d => d-DAY0+1;
+function rng(seed){ let a=seed>>>0; return ()=>{ a=a+0x6D2B79F5>>>0; let t=a; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
+function hash(str){ let h=2166136261; for(const c of str) h=Math.imul(h^c.charCodeAt(0),16777619); return h>>>0; }
+// ordem fixa embaralhada das músicas por modo: cada dia pega a próxima, sem repetir até rodar a lista toda
+const ORDER = {};
+function order(m){ if(ORDER[m]) return ORDER[m]; const r=rng(hash("gomezlyrics-"+m)), a=SONGS.map((_,i)=>i); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return ORDER[m]=a; }
+const dailySong = (m,d,n) => { const o=order(m); return SONGS[o[(d+n)%o.length]]; };
 const isHard = ()=> (G&&G.audioMode&&!G.done) ? !!G.hard : hard;
-const key = ()=> mode==="letra" ? "letra" : ((G&&G.audioMode ? G.hard : hard) ? "hard" : "ouvir");
+const key = ()=> (G?G.daily:view==="daily") ? "d-"+mode : mode==="letra" ? "letra" : ((G&&G.audioMode ? G.hard : hard) ? "hard" : "ouvir");
 const st = ()=> ALL[key()] || (ALL[key()]={played:0,won:0,streak:0,best:0});
 const save = ()=>{try{localStorage.setItem("gomezlyrics",JSON.stringify(ALL))}catch(e){}};
-const drawStats = ()=>{const S=st(); $("stats").innerHTML=[[T("games"),S.played],[T("wins"),S.won],[T("streak"),S.streak],[T("best"),S.best]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join("")};
+const drawStats = ()=>{
+  const d = view==="daily", k = d ? "d-"+mode : (mode==="letra" ? "letra" : hard ? "hard" : "ouvir");
+  const S = ALL[k] || {played:0,won:0,streak:0,best:0};
+  const streak = d && S.lastWin!=null && S.lastWin < today()-1 ? 0 : S.streak;
+  let h = `<p class="sttl">${T(d?"st_daily":"st_endless")}</p><div class="nums">`+[[T("games"),S.played],[T("wins"),S.won],[T("streak"),streak],[T("best"),S.best]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join("")+`</div>`;
+  if(d && S.dist){ const mx=Math.max(1,...S.dist); h += `<div class="dist">`+S.dist.map((n,i)=>`<div><span>${i<MAX?i+1:"✕"}</span><i class="${G&&G.daily&&G.done&&(G.win?G.wrong.length:MAX)===i?"me":""}" style="width:${Math.max(8,n/mx*100)}%">${n}</i></div>`).join("")+`</div>`; }
+  $("stats").innerHTML = h;
+};
 const STEPS = h => h ? [.5,1,2,3,4] : [1,2,3,4,5];
 const TOTAL = ()=> STEPS(isHard())[MAX-1];
 const clipSecs = ()=> STEPS(isHard())[Math.min(G.wrong.length,MAX-1)];
@@ -236,8 +268,8 @@ function drawModes(){
   $("m-ouvir").setAttribute("aria-pressed", mode==="ouvir");
   $("hardw").hidden = mode!=="ouvir"; $("hard").checked = isHard();
   $("sub").textContent = T(mode==="letra" ? "sub_letra" : isHard() ? "sub_hard" : "sub_ouvir");
-  try{localStorage.setItem("gomezlyrics-mode",JSON.stringify({mode,hard}))}catch(e){}
-  drawStats();
+  try{localStorage.setItem("gomezlyrics-mode",JSON.stringify({mode,hard,view}))}catch(e){}
+  drawView(); drawStats();
 }
 
 let G = null, recent = [];
@@ -245,15 +277,19 @@ let GAMES = {};
 try{ GAMES = JSON.parse(localStorage.getItem("gomezlyrics-game")||"{}")||{}; }catch(e){ GAMES={}; }
 function keep(){
   if(!G) return;
-  GAMES[G.audioMode?"ouvir":"letra"] = G;
-  const plain = {}; for(const k in GAMES){ const g=GAMES[k]; if(g&&g.song) plain[k]={song:g.song,lines:g.lines,shown:g.shown,wrong:g.wrong,done:g.done,win:g.win,audioMode:g.audioMode,src:g.audioMode?g.src:undefined,hard:g.hard,start:g.start,mid:g.mid,preview:g.audioMode?g.preview:undefined}; }
+  GAMES[(G.daily?"d-":"")+(G.audioMode?"ouvir":"letra")] = G;
+  const plain = {}; for(const k in GAMES){ const g=GAMES[k]; if(g&&g.song) plain[k]={song:g.song,lines:g.lines,shown:g.shown,wrong:g.wrong,done:g.done,win:g.win,audioMode:g.audioMode,src:g.audioMode?g.src:undefined,hard:g.hard,start:g.start,daily:g.daily,day:g.day,mid:g.mid,preview:g.audioMode?g.preview:undefined}; }
   try{ localStorage.setItem("gomezlyrics-game", JSON.stringify(plain)); }catch(e){}
 }
+const dailyDone = m => { const g=GAMES["d-"+m]; return !!(g&&g.done&&g.day===today()); };
 function resume(){
   stopAudio();
-  const g = GAMES[mode];
-  if(!g || !g.song || g.done || (mode==="ouvir")!==!!g.audioMode){ newGame(); return; }
+  if(view==="endless" && !dailyDone(mode)){ view="daily"; drawModes(); }
+  const g = GAMES[(view==="daily"?"d-":"")+mode];
+  const ok = g && g.song && (mode==="ouvir")===!!g.audioMode && (view==="daily" ? g.day===today() : !g.done);
+  if(!ok){ newGame(); return; }
   G = g; gameId++;
+  if(G.done) G.auto = true; // não toca sozinho ao reabrir um resultado
   if(G.audioMode){ if(G.src&&G.src.type==="yt"){ ytReady().then(p=>{ if(G===g){ if(p) cue(); else ytFail(); } }); } }
   else loadPreview();
   render();
@@ -412,7 +448,7 @@ function titleRe(title, accentless){
   if(!toks.length) return null;
   return new RegExp("(^|[^\\p{L}\\p{N}])(" + toks.join("[^\\p{L}\\p{N}]+") + ")(?=$|[^\\p{L}\\p{N}])","giu");
 }
-function pickLines(text, title){
+function pickLines(text, title, rnd=Math.random){
   const all = text.split(/\r?\n/).map(l=>l.replace(/\[.*?\]/g,"").trim()).filter(l=>l.length>3);
   const lines = []; for(const l of all) if(lines[lines.length-1]!==l) lines.push(l);
   if(lines.length < MAX) return null;
@@ -424,7 +460,7 @@ function pickLines(text, title){
     const n = lines.slice(i,i+MAX).filter(has).length;
     if(n<best){ best=n; starts=[i]; } else if(n===best) starts.push(i);
   }
-  const st = starts[Math.floor(Math.random()*starts.length)];
+  const st = starts[Math.floor(rnd()*starts.length)];
   let out = lines.slice(st, st+MAX);
   if(best>0){
     // não tem trecho limpo: esconde o nome
@@ -451,27 +487,30 @@ async function newGame(manual){
   $("game").innerHTML = `<p>${T("drawing")}</p>`;
   if(manual){ G = {song:manual.song, lines:manual.lines, shown:1, wrong:[], done:false}; loadPreview(); return render(); }
   const my = ++gameId;
+  const daily = view==="daily", day = today(), D = daily ? {daily:true, day} : {};
+  const next = n => daily ? dailySong(mode, day, n) : pickSong();
   if(mode==="ouvir"){
     for(let n=0;n<10;n++){
-      const song = pickSong();
+      const song = next(n);
       $("game").innerHTML = `<p>${T("searching")}</p>`;
       const [p, info] = await Promise.all([ytReady(), lrcInfo(song)]); if(my!==gameId) return;
       const id = p && await ytFind(song, info&&info.dur); if(my!==gameId) return;
       // introdução longa: começa 1,5s antes da voz entrar
       const start = info&&info.first>4 ? Math.round((info.first-1.5)*10)/10 : 0;
-      if(p && id){ G = {song, hard, start, src:{type:"yt",id}, preview:true, audioMode:true, shown:1, wrong:[], done:false}; cue(); return render(); }
+      if(p && id){ G = {...D, song, hard, start, src:{type:"yt",id}, preview:true, audioMode:true, shown:1, wrong:[], done:false}; cue(); return render(); }
       const u = await itunes(song); if(my!==gameId) return;
-      if(u){ G = {song, hard, src:{type:"html",url:u}, preview:true, mid:true, audioMode:true, shown:1, wrong:[], done:false}; return render(); }
+      if(u){ G = {...D, song, hard, src:{type:"html",url:u}, preview:true, mid:true, audioMode:true, shown:1, wrong:[], done:false}; return render(); }
     }
     $("game").innerHTML = `<p class="err">${T("err_audio")}</p><div class="row"><button id="retry">${T("retry")}</button></div>`;
     $("retry").onclick=()=>newGame(); return;
   }
   for(let n=0;n<8;n++){
-    const song = pickSong();
+    const song = next(n);
     const txt = await fetchLyrics(song); if(my!==gameId) return;
-    const lines = txt && pickLines(txt, song.t);
-    if(lines){ G = {song, lines, shown:1, wrong:[], done:false}; loadPreview(); return render(); }
+    const lines = txt && pickLines(txt, song.t, daily ? rng(hash(day+song.t)) : Math.random);
+    if(lines){ G = {...D, song, lines, shown:1, wrong:[], done:false}; loadPreview(); return render(); }
   }
+  if(daily){ $("game").innerHTML = `<p class="err">${T("err_lyrics").split(/[(:]/)[0].trim()}.</p><div class="row"><button id="retry">${T("retry")}</button></div>`; $("retry").onclick=()=>newGame(); return; }
   $("game").innerHTML = `<p class="err">${T("err_lyrics")}</p>
   <input id="mt" placeholder="${T("song_name")}" list="all"><textarea id="ml" placeholder="${T("paste")}"></textarea>
   <div class="row"><button id="mgo">${T("play_this")}</button><button class="ghost" id="retry">${T("retry")}</button></div>`;
@@ -502,12 +541,15 @@ function render(){
   ${top}
   <div class="dots">${Array.from({length:MAX},(_,i)=>`<span class="${i<wrong.length?"x":(win&&i===wrong.length?"y":"")}">${i<wrong.length?XI:""}</span>`).join("")}</div>
   ${done ? `<p class="msg">${win?T("won",wrong.length+1):T("lost")}<b>${esc(song.t)}</b><span>${esc(song.a)}${song.al&&song.al!=="Singles"&&song.al!=="Feat"?` · ${esc(song.al)}`:""}</span></p>
-     <div class="row"><button id="again">${T("next")}</button></div>${G.preview?`<div class="player"><button type="button" class="pp" id="play"></button><div class="pinfo"><span id="ptxt"></span><div class="bar"><i id="prog"></i></div></div><button type="button" class="ic" id="mute"></button><input type="range" id="vol" min="0" max="1" step="0.05" value="${VOL}" aria-label="Volume"></div>`:G.preview===undefined?`<p class="small">${T("finding_audio")}</p>`:`<p class="small">${T("no_audio")}</p>`}`
+     <div class="row">${G.daily?`<button id="share" class="ghost">${T("share")}</button><button id="again">${T("go_endless")}</button>`:`<button id="again">${T("next")}</button>`}</div>${G.daily?`<p class="small cd" id="cd"></p>`:""}${G.preview?`<div class="player"><button type="button" class="pp" id="play"></button><div class="pinfo"><span id="ptxt"></span><div class="bar"><i id="prog"></i></div></div><button type="button" class="ic" id="mute"></button><input type="range" id="vol" min="0" max="1" step="0.05" value="${VOL}" aria-label="Volume"></div>`:G.preview===undefined?`<p class="small">${T("finding_audio")}</p>`:`<p class="small">${T("no_audio")}</p>`}`
   : `<form id="f" autocomplete="off"><input id="g" placeholder="${T("ph")}" aria-label="${T("guess_aria")}"><button>${T("guess")}</button><button type="button" class="ghost" id="skip">${G.audioMode?T("skip1"):T("skip")}</button></form><p class="note" id="note" role="status"></p><ul class="sug" id="sug"></ul>`}
   <ul class="hist">${wrong.map(w=>`<li>${XI}${esc(showGuess(w))}</li>`).join("")}</ul>`;
   bindPlay();
   const cp=$("cplay"); if(cp){ cp.onclick=playClip; syncClip(); }
-  if(done){ $("again").onclick=()=>newGame(); $("again").focus(); return; }
+  if(done){
+    if(G.daily){ $("again").onclick=()=>{ view="endless"; drawModes(); resume(); }; $("share").onclick=share; tick(); }
+    else $("again").onclick=()=>newGame();
+    if(!matchMedia("(pointer: coarse)").matches) $("again").focus(); return; }
   const g=$("g"), sug=$("sug"); let sel=-1, opts=[];
   const tried=new Set(wrong.map(norm));
   const show=()=>{$("note").textContent=""; const q=norm(g.value); opts = q ? TITLES.filter(t=>norm(t).includes(q)&&!tried.has(norm(t))).slice(0,6) : []; sel=-1; paint();};
@@ -535,12 +577,41 @@ function guess(v){
   G.shown = Math.min(MAX, G.shown+1); render();
 }
 function finish(){
-  const k=key(); G.done=true; const S=ALL[k]||(ALL[k]={played:0,won:0,streak:0,best:0}); S.played++;
-  if(G.win){S.won++;S.streak++;S.best=Math.max(S.best,S.streak)} else S.streak=0;
+  const k=key(); G.done=true; const S=ALL[k]||(ALL[k]={played:0,won:0,streak:0,best:0});
+  if(G.daily){
+    if(S.lastDay!==G.day){ S.lastDay=G.day; S.played++; S.dist=S.dist||Array(MAX+1).fill(0); S.dist[G.win?G.wrong.length:MAX]++;
+      if(G.win){ S.won++; S.streak = S.lastWin===G.day-1 ? S.streak+1 : 1; S.lastWin=G.day; S.best=Math.max(S.best,S.streak); } else S.streak=0; }
+  } else { S.played++;
+  if(G.win){S.won++;S.streak++;S.best=Math.max(S.best,S.streak)} else S.streak=0; }
   save(); drawModes(); render();
   if(G.win) autoPlay();
 }
 function autoPlay(){ if(G&&G.win&&G.src&&!G.auto){ G.auto=true; srcPlay(revealLim()); onSrc(); } }
+
+function drawView(){
+  const v=$("view"); if(!v) return;
+  if(view==="daily") v.innerHTML = `<span>${T("day_label",dayNo(today()))}</span>${dailyDone(mode)?`<button type="button" class="lnk" id="v-go">${T("go_endless")}</button>`:""}`;
+  else v.innerHTML = `<span>${T("endless")}</span><button type="button" class="lnk" id="v-go">${T("back_daily")}</button>`;
+  const b=$("v-go"); if(b) b.onclick=()=>{ view = view==="daily"?"endless":"daily"; drawModes(); resume(); };
+}
+let cdT=null;
+function tick(){
+  clearTimeout(cdT); const el=$("cd"); if(!el) return;
+  const now=new Date(), nx=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1), ms=nx-now;
+  if(G&&G.daily&&G.day!==today()){ resume(); return; }
+  const s=Math.ceil(ms/1000), p=n=>String(n).padStart(2,"0");
+  el.innerHTML = T("next_in",`${p(Math.floor(s/3600))}:${p(Math.floor(s/60)%60)}:${p(s%60)}`);
+  cdT=setTimeout(tick, 1000-(Date.now()%1000)+5);
+}
+function share(){
+  const g=G, sq = Array.from({length:MAX},(_,i)=> i<g.wrong.length ? (g.wrong[i]===SKIP_KEY?"⬛":"🟥") : (g.win&&i===g.wrong.length?"🟩":"⬜")).join("");
+  const txt = `Gomez Lyrics #${dayNo(g.day)} ${g.audioMode?"🎧":"📝"} ${g.win?g.wrong.length+1:"X"}/${MAX}\n${sq}\n${location.href.split(/[?#]/)[0]}`;
+  const ok=()=>{ const b=$("share"); if(b){ b.textContent=T("copied"); setTimeout(()=>{ if($("share")) $("share").textContent=T("share"); },1600); } };
+  if(navigator.share && matchMedia("(pointer: coarse)").matches) navigator.share({text:txt}).catch(()=>{});
+  else if(navigator.clipboard) navigator.clipboard.writeText(txt).then(ok,()=>prompt("",txt));
+  else prompt("",txt);
+}
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && view==="daily" && G && G.daily && G.day!==today()) resume(); });
 
 $("m-letra").onclick=()=>{ if(mode!=="letra"){ mode="letra"; drawModes(); resume(); } };
 $("m-ouvir").onclick=()=>{ if(mode!=="ouvir"){ mode="ouvir"; drawModes(); resume(); } };
