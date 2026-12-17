@@ -401,7 +401,7 @@ function ytReady(){
     const to=setTimeout(()=>res(null),10000);
     window.onYouTubeIframeAPIReady=()=>{
       const p=new YT.Player("yt",{width:200,height:200,playerVars:{controls:0,disablekb:1,playsinline:1,rel:0,fs:0,iv_load_policy:3},
-        events:{onReady:()=>{clearTimeout(to);yt=p;applyVol();res(p)},onStateChange:e=>{ytState=e.data; if(e.data===0) loading=false; onSrc()},onError:()=>{ytState=-1;loading=false;ytFail()}}});
+        events:{onReady:()=>{clearTimeout(to);yt=p;applyVol();res(p)},onStateChange:e=>{ytState=e.data; if(e.data===0) loading=false; if((e.data===1||e.data===3)&&(!SRC()||SRC().type!=="yt"||!want)){ try{p.pauseVideo()}catch(_){} ytState=2; } onSrc()},onError:()=>{ytState=-1;loading=false;ytFail()}}});
     };
     const sc=document.createElement("script"); sc.src="https://www.youtube.com/iframe_api"; sc.onerror=()=>{clearTimeout(to);res(null)}; document.head.appendChild(sc);
   });
@@ -435,14 +435,17 @@ const SRC = ()=> G&&G.src;
 function srcPlaying(){ const s=SRC(); if(!s) return false; return s.type==="yt" ? (ytState===1||ytState===3) : !audio.paused; }
 function srcTime(){ const s=SRC(); return !s?0 : s.type==="yt" ? (yt?yt.getCurrentTime()||0:0) : audio.currentTime; }
 function srcDur(){ const s=SRC(); return !s?0 : s.type==="yt" ? (yt?yt.getDuration()||0:0) : (audio.duration||30); }
-function srcPause(){ loading=false; audio.pause(); if(yt&&ytState!==-1&&ytState!==5) try{yt.pauseVideo()}catch(e){} cancelAnimationFrame(raf); }
-let off=0;
+function srcPause(){ want=false; loading=false; audio.pause(); if(yt&&ytState!==-1&&ytState!==5) try{yt.pauseVideo()}catch(e){} cancelAnimationFrame(raf); }
+let off=0, want=false;
+// só um som por vez, mesmo com o site aberto em outra aba
+let bc=null; try{ bc=new BroadcastChannel("gomezlyrics"); bc.onmessage=e=>{ if(e.data==="play"&&(srcPlaying()||loading)){ srcPause(); onSrc(); } }; }catch(e){}
 function srcPlay(lim){
   const s=SRC(); if(!s) return;
   off = isFinite(lim) && s.type==="yt" ? (G.start||0) : 0;
-  limit=off+lim; loading=true;
-  if(s.type==="yt"){ if(!yt) return; if(ytCued!==s.id){ yt.loadVideoById({videoId:s.id,startSeconds:off}); ytCued=s.id; } else { yt.seekTo(off,true); yt.playVideo(); } }
-  else { if(audio.src!==s.url) audio.src=s.url; audio.currentTime=0; audio.play().catch(()=>{}); }
+  limit=off+lim; loading=true; want=true; bc&&bc.postMessage("play");
+  if(s.type==="yt"){ audio.pause(); if(!yt) return; if(ytCued!==s.id){ yt.loadVideoById({videoId:s.id,startSeconds:off}); ytCued=s.id; } else { yt.seekTo(off,true); yt.playVideo(); } }
+  else { if(yt&&ytState!==-1&&ytState!==5) try{yt.pauseVideo()}catch(e){}
+    if(audio.src!==s.url) audio.src=s.url; audio.currentTime=0; audio.play().catch(()=>{}); }
   cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);
 }
 function cue(){ const s=SRC(); if(s&&s.type==="yt"&&yt&&ytCued!==s.id){ yt.cueVideoById({videoId:s.id,startSeconds:0}); ytCued=s.id; } }
@@ -483,6 +486,7 @@ function syncVol(){
   m.innerHTML = off?IC.mute:IC.vol; m.setAttribute("aria-label", off?T("sound_on"):T("sound_off"));
   v.style.setProperty("--v", (MUTED?0:VOL*100)+"%");
 }
+audio.addEventListener("play",()=>{ if(!SRC()||SRC().type==="yt"||!want) audio.pause(); });
 for(const ev of ["play","pause","ended","playing"]) audio.addEventListener(ev, ()=>{ if(ev==="ended"||ev==="pause") loading=false; if(SRC()&&SRC().type!=="yt") onSrc(); });
 const REVEAL=30; // segundos que tocam no final, no modo Ouvir
 const revealLim = ()=> SRC()&&SRC().type==="yt" ? REVEAL : Infinity;
