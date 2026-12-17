@@ -85,7 +85,6 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .dist div{display:flex;align-items:center;gap:8px}.dist span{width:12px;font-size:12px;color:var(--mute)}
 .dist i{font-style:normal;font-size:11px;text-align:right;padding:1px 6px;border-radius:3px;background:var(--line);color:var(--ink);box-sizing:border-box}
 .dist i.me{background:var(--acc)}
-.view{display:flex;justify-content:center;align-items:baseline;gap:14px;margin:0 0 10px;font:italic 500 20px/1.2 "Cormorant Garamond",serif;color:var(--glow)}
 .lnk{background:none;border:0;padding:0;font:500 13px Figtree,sans-serif;color:var(--mute);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .lnk:hover{color:var(--ink)}
 .cd{margin-top:14px}.cd b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
@@ -138,7 +137,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .card.au{padding:22px 22px 22px;border-radius:20px;border:0;margin-bottom:8px;
   background:linear-gradient(180deg,rgba(255,232,205,.08),transparent 35%,rgba(0,0,0,.28)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.42 0.012' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 0 0.02 0.9 0 0 0 -0.28'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(90deg,#3a2316,#4b2d1b 22%,#3f2618 47%,#4e301e 73%,#392215);
   box-shadow:inset 0 1px 0 rgba(255,228,196,.18),inset 0 -2px 0 rgba(0,0,0,.35),0 8px 0 #1f130c,0 9px 0 #120b07,0 30px 60px rgba(0,0,0,.6)}
-.deck{position:relative;display:flex;justify-content:center;padding:14px 0 26px}
+.deck{position:relative;display:flex;justify-content:center;padding:12px 0 26px}
 .vwrap{position:relative;width:212px;height:212px;transform:translateX(-30px)}
 .vinyl{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 0 25%,rgba(0,0,0,.55) 25.5% 27%,transparent 27.5%),repeating-radial-gradient(circle,#0b0908 0 1.6px,#191412 1.6px 3.2px);box-shadow:0 0 0 5px #0d0a09,0 0 0 6px rgba(255,230,200,.06),0 14px 30px rgba(0,0,0,.6);animation:spin 1.9s linear infinite;animation-play-state:paused}
 .vinyl.on{animation-play-state:running}
@@ -173,9 +172,11 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .peek{position:absolute;z-index:-1;left:50%;top:-92px;width:250px;height:250px;margin-left:-125px;border-radius:50%;
   background:conic-gradient(from 25deg,transparent 0 8%,rgba(255,240,220,.08) 12%,transparent 17% 58%,rgba(255,240,220,.05) 62%,transparent 67%),radial-gradient(circle,#dc8f5c 0 21%,#b65a35 21.5% 22.5%,transparent 23%),repeating-radial-gradient(circle,#100c0b 0 1.6px,#2a221e 1.6px 3.2px);
   box-shadow:0 0 0 4px #15100e,0 0 0 5px rgba(255,230,200,.22),0 -6px 50px rgba(231,176,126,.22)}
-.shead{display:flex;flex-direction:column;align-items:center;gap:8px;margin:2px 0 18px;color:rgba(231,176,126,.75)}
-.shead svg{width:12px;height:20px}
-.shead span{font:600 10px/1 Figtree,sans-serif;letter-spacing:.34em;text-transform:uppercase;padding-left:.34em}
+.vbar{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:16px;font:600 10.5px/1.2 Figtree,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,228,196,.5);text-shadow:0 1px 0 rgba(0,0,0,.55)}
+.vbar .lnk{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--glow);text-decoration:none;min-height:0;padding:4px 0}
+.vbar .lnk:hover{color:var(--ink)}
+.card.au .vbar{margin:0 2px}
+.card.ly .vbar{margin:0 0 20px;color:rgba(231,176,126,.6)}
 .card.ly .lines{margin:0 0 22px}
 .panel>.dots:first-child{margin-top:0}
 @media(max-width:480px){.card.ly{margin-top:82px;padding:28px 22px 22px}.peek{width:214px;height:214px;margin-left:-107px;top:-78px}}
@@ -196,7 +197,6 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
   <header><svg class="key" viewBox="0 0 46 74" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d2a8"/><stop offset="1" stop-color="#c9724f"/></linearGradient></defs><path fill="url(#kg)" d="M23 0a19 19 0 0 1 9.6 35.4L40 74H6l7.4-38.6A19 19 0 0 1 23 0z"/></svg><h1>Gomez <i>Lyrics</i></h1></header>
   <p class="sub" id="sub"></p>
   <div class="modes"><div class="seg" role="group" aria-label="Mode"><button type="button" id="m-letra">Lyrics</button><button type="button" id="m-ouvir">Listen</button></div><label class="hard" id="hardw"><input type="checkbox" id="hard"> Hard</label></div>
-  <div class="view" id="view"></div>
   <div class="card" id="game"><p>Loading…</p></div>
   <div class="rep"><button type="button" class="lnk" id="rbtn"></button></div>
   <div class="stats" id="stats"></div>
@@ -623,12 +623,13 @@ function render(){
     const total=TOTAL(), secs=clipSecs(), steps=STEPS(isHard());
     const clipH = done ? "" : `<div class="cbar"><i class="un" style="width:${secs/total*100}%"></i><i class="pos" id="cpos"></i>${steps.slice(0,-1).map(v=>`<i class="tick" style="left:${v/total*100}%"></i>`).join("")}</div>
       <p class="csec">${T("can_listen",fmt(secs))}</p>`;
-    $("game").innerHTML = `${deckHTML(done)}<div class="panel">${clipH}${dotsH}${doneH}${formH}${histH}</div>`;
+    $("game").innerHTML = `<div class="vbar" id="vbar"></div>${deckHTML(done)}<div class="panel">${clipH}${dotsH}${doneH}${formH}${histH}</div>`;
   } else {
     const vis = done ? lines.length : shown;
     const top = `<ul class="lines">${lines.map((l,i)=> i<vis ? `<li class="${i===vis-1&&!done?"new":""}">${esc(l)}</li>` : `<li class="hid" aria-label="${T("line_hidden",i+1)}"></li>`).join("")}</ul>`;
-    $("game").innerHTML = `<i class="peek" aria-hidden="true"></i><div class="shead" aria-hidden="true"><svg viewBox="0 0 64 104"><path fill="currentColor" d="M32 0a24 24 0 0 1 12.5 44.5L54 104H10l9.5-59.5A24 24 0 0 1 32 0z"/></svg><span>Gomez Lyrics</span></div>${top}<div class="panel">${dotsH}${doneH}${formH}${histH}</div>`;
+    $("game").innerHTML = `<i class="peek" aria-hidden="true"></i><div class="vbar" id="vbar"></div>${top}<div class="panel">${dotsH}${doneH}${formH}${histH}</div>`;
   }
+  drawView();
   bindPlay();
   const cp=$("cplay"); if(cp){ cp.onclick=playClip; syncClip(); }
   if(done){
@@ -740,7 +741,7 @@ function openContact(report){
 }
 
 function drawView(){
-  const v=$("view"); if(!v) return;
+  const v=$("vbar"); if(!v) return;
   if(view==="daily") v.innerHTML = `<span>${T("day_label",dayNo(today()))}</span>${dailyDone(mode)?`<button type="button" class="lnk" id="v-go">${T("go_endless")}</button>`:""}`;
   else v.innerHTML = `<span>${T("endless")}</span><button type="button" class="lnk" id="v-go">${T("back_daily")}</button>`;
   const b=$("v-go"); if(b) b.onclick=()=>{ view = view==="daily"?"endless":"daily"; drawModes(); resume(); };
