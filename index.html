@@ -129,20 +129,22 @@ if(ALL && "played" in ALL) ALL={letra:ALL};
 ALL = ALL||{};
 let mode="letra", hard=false;
 try{ const m=JSON.parse(localStorage.getItem("gomezlyrics-mode")||"{}"); if(m.mode==="ouvir") mode="ouvir"; hard=!!m.hard; }catch(e){}
-const key = ()=> mode==="letra" ? "letra" : (hard ? "hard" : "ouvir");
+const isHard = ()=> (G&&G.audioMode&&!G.done) ? !!G.hard : hard;
+const key = ()=> mode==="letra" ? "letra" : ((G&&G.audioMode ? G.hard : hard) ? "hard" : "ouvir");
 const st = ()=> ALL[key()] || (ALL[key()]={played:0,won:0,streak:0,best:0});
 const save = ()=>{try{localStorage.setItem("gomezlyrics",JSON.stringify(ALL))}catch(e){}};
 const drawStats = ()=>{const S=st(); $("stats").innerHTML=[["Jogos",S.played],["Vitórias",S.won],["Sequência",S.streak],["Recorde",S.best]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join("")};
-const START = ()=> hard ? .5 : 1;
-const clipSecs = ()=> START() + G.wrong.length;
+const STEPS = h => h ? [.5,1,2,3,4] : [1,2,3,4,5];
+const TOTAL = ()=> STEPS(isHard())[MAX-1];
+const clipSecs = ()=> STEPS(isHard())[Math.min(G.wrong.length,MAX-1)];
 const fmt = n => String(n).replace(".",",")+"s";
 function drawModes(){
   $("m-letra").setAttribute("aria-pressed", mode==="letra");
   $("m-ouvir").setAttribute("aria-pressed", mode==="ouvir");
-  $("hardw").hidden = mode!=="ouvir"; $("hard").checked = hard;
+  $("hardw").hidden = mode!=="ouvir"; $("hard").checked = isHard();
   $("sub").textContent = mode==="letra"
     ? "Adivinha a música da Selena (solo, The Scene, Disney e feats) pela letra. 5 chances, uma linha nova a cada erro."
-    : `Adivinha a música da Selena ouvindo. Começa com ${fmt(START())} e ganha +1s a cada erro. 5 chances.`;
+    : (isHard() ? "Modo hard: começa com só 0,5s, depois 1s, 2s, 3s e 4s. 5 chances." : "Adivinha a música da Selena ouvindo. Começa com 1s e ganha +1s a cada erro. 5 chances.");
   try{localStorage.setItem("gomezlyrics-mode",JSON.stringify({mode,hard}))}catch(e){}
   drawStats();
 }
@@ -153,7 +155,7 @@ try{ GAMES = JSON.parse(localStorage.getItem("gomezlyrics-game")||"{}")||{}; }ca
 function keep(){
   if(!G) return;
   GAMES[G.audioMode?"ouvir":"letra"] = G;
-  const plain = {}; for(const k in GAMES){ const g=GAMES[k]; if(g&&g.song) plain[k]={song:g.song,lines:g.lines,shown:g.shown,wrong:g.wrong,done:g.done,win:g.win,audioMode:g.audioMode,src:g.audioMode?g.src:undefined,mid:g.mid,preview:g.audioMode?g.preview:undefined}; }
+  const plain = {}; for(const k in GAMES){ const g=GAMES[k]; if(g&&g.song) plain[k]={song:g.song,lines:g.lines,shown:g.shown,wrong:g.wrong,done:g.done,win:g.win,audioMode:g.audioMode,src:g.audioMode?g.src:undefined,hard:g.hard,mid:g.mid,preview:g.audioMode?g.preview:undefined}; }
   try{ localStorage.setItem("gomezlyrics-game", JSON.stringify(plain)); }catch(e){}
 }
 function resume(){
@@ -232,7 +234,7 @@ function loop(){
   if(!on && !loading){ raf=null; return; }
   if(real){
     const t=srcTime(), d=srcDur();
-    const cp=$("cpos"); if(cp&&isFinite(limit)) cp.style.width=Math.min(t,limit)/(START()+MAX-1)*100+"%";
+    const cp=$("cpos"); if(cp&&isFinite(limit)) cp.style.width=Math.min(t,limit)/TOTAL()*100+"%";
     const pg=$("prog"); if(pg&&d) pg.style.width=Math.min(t,d)/d*100+"%";
     if(t>=limit){ srcPause(); onSrc(); return; }
   }
@@ -276,7 +278,7 @@ function itunes(song){
     document.body.appendChild(sc);
   });
 }
-function loadPreview(){ const g=G; g.preview=undefined; itunes(g.song).then(u=>{ if(G===g){ g.preview=u; if(u) g.src={type:"html",url:u}; if(g.done) render(); } }); }
+function loadPreview(){ const g=G; g.preview=undefined; itunes(g.song).then(u=>{ if(G===g){ g.preview=u; if(u) g.src={type:"html",url:u}; if(g.done){ render(); autoPlay(); } } }); }
 
 async function fetchLyrics(song){
   const tries = [
@@ -346,9 +348,9 @@ async function newGame(manual){
       const song = pickSong();
       $("game").innerHTML = `<p>Procurando a música…</p>`;
       const [p, id] = await Promise.all([ytReady(), ytFind(song)]); if(my!==gameId) return;
-      if(p && id){ G = {song, src:{type:"yt",id}, preview:true, audioMode:true, shown:1, wrong:[], done:false}; cue(); return render(); }
+      if(p && id){ G = {song, hard, src:{type:"yt",id}, preview:true, audioMode:true, shown:1, wrong:[], done:false}; cue(); return render(); }
       const u = await itunes(song); if(my!==gameId) return;
-      if(u){ G = {song, src:{type:"html",url:u}, preview:true, mid:true, audioMode:true, shown:1, wrong:[], done:false}; return render(); }
+      if(u){ G = {song, hard, src:{type:"html",url:u}, preview:true, mid:true, audioMode:true, shown:1, wrong:[], done:false}; return render(); }
     }
     $("game").innerHTML = `<p class="err">Não consegui buscar o áudio (sem internet ou o iTunes não respondeu).</p><div class="row"><button id="retry">Tentar de novo</button></div>`;
     $("retry").onclick=()=>newGame(); return;
@@ -377,9 +379,9 @@ function render(){
   const {lines,shown,wrong,done,song,win} = G;
   let top;
   if(G.audioMode){
-    const total=START()+MAX-1, secs=clipSecs();
+    const total=TOTAL(), secs=clipSecs(), steps=STEPS(isHard());
     top = done ? "" : `<div class="clip"><button type="button" class="pp" id="cplay"></button>
-      <div class="cbar"><i class="un" style="width:${secs/total*100}%"></i><i class="pos" id="cpos"></i>${Array.from({length:MAX-1},(_,i)=>`<i class="tick" style="left:${(START()+i)/total*100}%"></i>`).join("")}</div>
+      <div class="cbar"><i class="un" style="width:${secs/total*100}%"></i><i class="pos" id="cpos"></i>${steps.slice(0,-1).map(v=>`<i class="tick" style="left:${v/total*100}%"></i>`).join("")}</div>
       <p class="csec">Você pode ouvir <b>${fmt(secs)}</b></p>${G.mid?`<p class="small" style="margin:0">Não deu pra tocar essa do YouTube, então o trecho é do meio da música (prévia do iTunes).</p>`:""}</div>`;
   } else {
     const vis = done ? lines.length : shown;
@@ -422,14 +424,21 @@ function guess(v){
   G.shown = Math.min(MAX, G.shown+1); render();
 }
 function finish(){
-  G.done=true; const S=st(); S.played++;
+  const k=key(); G.done=true; const S=ALL[k]||(ALL[k]={played:0,won:0,streak:0,best:0}); S.played++;
   if(G.win){S.won++;S.streak++;S.best=Math.max(S.best,S.streak)} else S.streak=0;
-  save(); drawStats(); render();
+  save(); drawModes(); render();
+  if(G.win) autoPlay();
 }
+function autoPlay(){ if(G&&G.win&&G.src&&!G.auto){ G.auto=true; srcPlay(Infinity); onSrc(); } }
 
 $("m-letra").onclick=()=>{ if(mode!=="letra"){ mode="letra"; drawModes(); resume(); } };
 $("m-ouvir").onclick=()=>{ if(mode!=="ouvir"){ mode="ouvir"; drawModes(); resume(); } };
-$("hard").onchange=e=>{ hard=e.target.checked; drawModes(); if(G&&G.audioMode){ stopAudio(); render(); } };
+$("hard").onchange=e=>{
+  const on=e.target.checked, live=G&&G.audioMode&&!G.done;
+  if(!on && live && G.hard){ e.target.checked=true; const n=$("note"); if(n) n.textContent="O Hard só pode ser desligado na próxima música."; return; }
+  hard=on; if(live){ G.hard=on; stopAudio(); }
+  drawModes(); if(live) render();
+};
 drawModes(); resume();
 }
 </script>
