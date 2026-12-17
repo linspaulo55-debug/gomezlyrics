@@ -175,7 +175,7 @@ function render(){
   <div class="dots">${Array.from({length:MAX},(_,i)=>`<span class="${i<wrong.length?"x":(win&&i===wrong.length?"y":"")}"></span>`).join("")}</div>
   ${done ? `<p class="msg ${win?"win":"lose"}">${win?`Acertou em ${wrong.length+1}! ♥`:"Não foi dessa vez."} A música era <b>${esc(song.t)}</b> <span style="color:var(--mute)">— ${esc(song.a)}</span></p>
      <div class="row"><button id="again">Próxima música</button>${G.preview?`<button type="button" class="ghost" id="play">▶ Ouvir a música</button>`:""}</div>`
-  : `<form id="f" autocomplete="off"><input id="g" placeholder="Qual é a música?" aria-label="Seu palpite"><button>Chutar</button><button type="button" class="ghost" id="skip">Pular</button></form>${playBtn()}<ul class="sug" id="sug"></ul>`}
+  : `<form id="f" autocomplete="off"><input id="g" placeholder="Qual é a música?" aria-label="Seu palpite"><button>Chutar</button><button type="button" class="ghost" id="skip">Pular</button></form><ul class="sug" id="sug"></ul>`}
   <ul class="hist">${wrong.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`;
   bindPlay();
   if(done){ $("again").onclick=()=>newGame(); $("again").focus(); return; }
