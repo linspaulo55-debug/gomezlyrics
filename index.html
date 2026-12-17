@@ -20,7 +20,10 @@ header{display:grid;justify-items:center;gap:14px}
 .key{width:46px;height:74px;filter:drop-shadow(0 0 22px rgba(231,176,126,.45))}
 h1{font:500 50px/1 "Cormorant Garamond",serif;margin:0;letter-spacing:-.01em}
 h1 i{color:var(--glow)}
-.sub{color:var(--mute);margin:12px auto 34px;max-width:420px;font-size:15px}
+.sub{color:var(--mute);margin:12px auto 34px;max-width:440px;font-size:15px;min-height:58px}
+.sub q{display:block;font:italic 500 23px/1.3 "Cormorant Garamond",serif;color:var(--ink);quotes:"“" "”"}
+.sub small{display:block;margin-top:8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.sub small b{font-weight:500;color:var(--glow);letter-spacing:.02em;text-transform:none;font-size:13px}
 .card{position:relative;padding:92px 24px 26px;border-radius:50% 50% 22px 22px / 140px 140px 22px 22px;background:linear-gradient(180deg,rgba(231,176,126,.09),rgba(231,176,126,.02) 45%,transparent),var(--card);border:1px solid var(--line)}
 .lines{list-style:none;margin:6px 0 0;padding:0;font:500 26px/1.3 "Cormorant Garamond",serif}
 .lines li{padding:9px 4px}
@@ -143,9 +146,6 @@ const SONGS = ALBUMS.flatMap(([al,a,ts])=>ts.map(x=>Array.isArray(x)?{t:x[0],a:x
 const okArtist = (song,name) => /selena gomez/i.test(name) || norm(name).includes(norm(song.a).slice(0,5));
 const LANGS = {
  en:{name:"English",
-  sub_letra:"Guess the Selena Gomez song (solo, The Scene, Disney and features) from the lyrics. 5 chances, one more line after each miss.",
-  sub_ouvir:"Guess the Selena Gomez song by ear. Starts with 1s and adds +1s after each miss. 5 chances.",
-  sub_hard:"Hard mode: starts with just 0.5s, then 1s, 2s, 3s and 4s. 5 chances.",
   m_lyrics:"Lyrics", m_listen:"Listen", m_aria:"Mode", loading:"Loading…",
   games:"Played", wins:"Wins", streak:"Streak", best:"Best",
   stop:"Stop", listen_n:n=>`Listen ${n}`, stop_listening:"Stop listening", listen_song:"Play the song", listen_preview:"Play the preview", playing:"Playing",
@@ -157,6 +157,7 @@ const LANGS = {
   can_listen:n=>`You can listen to <b>${n}</b>`, mid_note:"Couldn't play this one from YouTube, so the clip is from the middle of the song (iTunes preview).",
   line_hidden:i=>`line ${i} hidden`, won:n=>`Got it in ${n} ${n>1?"tries":"try"}`, lost:"Not this time",
   day_label:n=>`Daily song #${n}`, endless:"Endless mode", go_endless:"Endless mode →", back_daily:"← Daily song", next_in:t=>`Next daily song in <b>${t}</b>`, share:"Share", copied:"Copied!", st_daily:"Daily stats", st_endless:"Endless stats", endless_locked:"Finish today's song to unlock endless mode.",
+  lotd:"Lyric of the day",
   next:"Next song", finding_audio:"🎧 finding the audio…", no_audio:"🎧 no audio for this song",
   ph:"Which song is it?", guess_aria:"Your guess", guess:"Guess", skip:"Skip", skip1:"Skip (+1s)", skipped:"Skipped",
   pick_list:"Pick a song from the list.", already:"You already guessed that one.", hard_locked:"Hard can only be turned off on the next song.",
@@ -164,9 +165,6 @@ const LANGS = {
   legal:(l,c)=>`Made by fans, for fans. A non-profit project with no connection to Selena Gomez, her labels or Disney. All songs, lyrics and recordings belong to their artists, songwriters and rights holders. Nothing is hosted here: lyrics come from ${l("LRCLIB")} and audio from YouTube and iTunes. Own some of this content and want it removed? ${c("Get in touch")}.`
  },
  es:{name:"Español",
-  sub_letra:"Adivina la canción de Selena Gomez (solista, The Scene, Disney y colaboraciones) por la letra. 5 oportunidades, una línea más con cada error.",
-  sub_ouvir:"Adivina la canción de Selena Gomez escuchándola. Empieza con 1s y suma +1s con cada error. 5 oportunidades.",
-  sub_hard:"Modo difícil: empieza con solo 0,5s, luego 1s, 2s, 3s y 4s. 5 oportunidades.",
   m_lyrics:"Letra", m_listen:"Escuchar", m_aria:"Modo", loading:"Cargando…",
   games:"Partidas", wins:"Victorias", streak:"Racha", best:"Récord",
   stop:"Parar", listen_n:n=>`Escuchar ${n}`, stop_listening:"Dejar de escuchar", listen_song:"Escuchar la canción", listen_preview:"Escuchar el adelanto", playing:"Sonando",
@@ -178,6 +176,7 @@ const LANGS = {
   can_listen:n=>`Puedes escuchar <b>${n}</b>`, mid_note:"No se pudo reproducir desde YouTube, así que el fragmento es de la mitad de la canción (adelanto de iTunes).",
   line_hidden:i=>`línea ${i} oculta`, won:n=>`Acertaste en ${n} ${n>1?"intentos":"intento"}`, lost:"Esta vez no",
   day_label:n=>`Canción del día #${n}`, endless:"Modo infinito", go_endless:"Modo infinito →", back_daily:"← Canción del día", next_in:t=>`Próxima canción del día en <b>${t}</b>`, share:"Compartir", copied:"¡Copiado!", st_daily:"Estadísticas del día", st_endless:"Estadísticas del modo infinito", endless_locked:"Termina la canción de hoy para desbloquear el modo infinito.",
+  lotd:"Letra del día",
   next:"Siguiente canción", finding_audio:"🎧 buscando el audio…", no_audio:"🎧 no hay audio para esta canción",
   ph:"¿Qué canción es?", guess_aria:"Tu respuesta", guess:"Adivinar", skip:"Saltar", skip1:"Saltar (+1s)", skipped:"Saltada",
   pick_list:"Elige una canción de la lista.", already:"Ya probaste esa.", hard_locked:"El modo difícil solo se puede quitar en la siguiente canción.",
@@ -185,9 +184,6 @@ const LANGS = {
   legal:(l,c)=>`Hecho por fans, para fans. Proyecto sin fines de lucro y sin relación con Selena Gomez, sus discográficas ni Disney. Todas las canciones, letras y grabaciones pertenecen a sus artistas, compositores y titulares de derechos. Aquí no se aloja nada: las letras vienen de ${l("LRCLIB")} y el audio de YouTube y iTunes. ¿Tienes derechos sobre algún contenido y quieres que lo quitemos? ${c("Escríbenos")}.`
  },
  pt:{name:"Português",
-  sub_letra:"Adivinha a música da Selena (solo, The Scene, Disney e feats) pela letra. 5 chances, uma linha nova a cada erro.",
-  sub_ouvir:"Adivinha a música da Selena ouvindo. Começa com 1s e ganha +1s a cada erro. 5 chances.",
-  sub_hard:"Modo hard: começa com só 0,5s, depois 1s, 2s, 3s e 4s. 5 chances.",
   m_lyrics:"Letra", m_listen:"Ouvir", m_aria:"Modo", loading:"Carregando…",
   games:"Jogos", wins:"Vitórias", streak:"Sequência", best:"Recorde",
   stop:"Parar", listen_n:n=>`Ouvir ${n}`, stop_listening:"Parar de ouvir", listen_song:"Ouvir a música", listen_preview:"Ouvir a prévia", playing:"Tocando",
@@ -199,6 +195,7 @@ const LANGS = {
   can_listen:n=>`Você pode ouvir <b>${n}</b>`, mid_note:"Não deu pra tocar essa do YouTube, então o trecho é do meio da música (prévia do iTunes).",
   line_hidden:i=>`linha ${i} escondida`, won:n=>`Acertou em ${n} ${n>1?"tentativas":"tentativa"}`, lost:"Não foi dessa vez",
   day_label:n=>`Música do dia #${n}`, endless:"Modo infinito", go_endless:"Modo infinito →", back_daily:"← Música do dia", next_in:t=>`Próxima música do dia em <b>${t}</b>`, share:"Compartilhar", copied:"Copiado!", st_daily:"Estatísticas do dia", st_endless:"Estatísticas do modo infinito", endless_locked:"Termina a música de hoje pra liberar o modo infinito.",
+  lotd:"Frase do dia",
   next:"Próxima música", finding_audio:"🎧 procurando o áudio…", no_audio:"🎧 sem áudio pra essa música",
   ph:"Qual é a música?", guess_aria:"Seu palpite", guess:"Chutar", skip:"Pular", skip1:"Pular (+1s)", skipped:"Pulou",
   pick_list:"Escolhe uma música da lista.", already:"Você já chutou essa.", hard_locked:"O Hard só pode ser desligado na próxima música.",
@@ -267,7 +264,7 @@ function drawModes(){
   $("m-letra").setAttribute("aria-pressed", mode==="letra");
   $("m-ouvir").setAttribute("aria-pressed", mode==="ouvir");
   $("hardw").hidden = mode!=="ouvir"; $("hard").checked = isHard();
-  $("sub").textContent = T(mode==="letra" ? "sub_letra" : isHard() ? "sub_hard" : "sub_ouvir");
+  drawLotd();
   try{localStorage.setItem("gomezlyrics-mode",JSON.stringify({mode,hard,view}))}catch(e){}
   drawView(); drawStats();
 }
@@ -587,6 +584,31 @@ function finish(){
   if(G.win) autoPlay();
 }
 function autoPlay(){ if(G&&G.win&&G.src&&!G.auto){ G.auto=true; srcPlay(revealLim()); onSrc(); } }
+
+// frase do dia: um verso de uma música (que não é a do desafio de hoje), igual pra todo mundo
+let LOTD=null; try{ LOTD=JSON.parse(localStorage.getItem("gomezlyrics-lotd")||"null"); }catch(e){}
+let lotdBusy=false;
+function drawLotd(){
+  const el=$("sub"), d=today();
+  if(LOTD && LOTD.day===d){ el.innerHTML=`<q>${esc(LOTD.line)}</q><small>${T("lotd")} · <b>${esc(LOTD.t)}</b></small>`; return; }
+  if(!LOTD || LOTD.day!==d) el.innerHTML="";
+  if(lotdBusy) return; lotdBusy=true;
+  (async()=>{
+    const skip=new Set([dailySong("letra",d,0).t, dailySong("ouvir",d,0).t]), o=order("lotd");
+    for(let n=0;n<6;n++){
+      const song=SONGS[o[(d*3+n)%o.length]]; if(skip.has(song.t)) continue;
+      const txt=await fetchLyrics(song).catch(()=>null); if(!txt) continue;
+      const re=titleRe(song.t,true);
+      const ls=[...new Set(txt.split(/\r?\n/).map(l=>l.replace(/\[.*?\]/g,"").trim()))].filter(l=>l.length>=22&&l.length<=80&&!/^\(.*\)$/.test(l));
+      const good=ls.filter(l=>!(re&&(re.lastIndex=0,re.test(deacc(l)))));
+      const pool=good.length?good:ls; if(!pool.length) continue;
+      const line=pool[Math.floor(rng(hash("lotd"+d))()*pool.length)];
+      LOTD={day:d,line,t:song.t}; try{localStorage.setItem("gomezlyrics-lotd",JSON.stringify(LOTD))}catch(e){}
+      break;
+    }
+    lotdBusy=false; if(LOTD&&LOTD.day===d) drawLotd();
+  })();
+}
 
 function drawView(){
   const v=$("view"); if(!v) return;
