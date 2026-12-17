@@ -240,7 +240,7 @@ function loop(){
     const t=srcTime(), d=srcDur();
     if(isFinite(limit) && t < off-0.25) { raf=requestAnimationFrame(loop); return; } // ainda buscando o ponto de início
     const cp=$("cpos"); if(cp&&isFinite(limit)) cp.style.width=Math.max(0,Math.min(t,limit)-off)/TOTAL()*100+"%";
-    const pg=$("prog"); if(pg&&d) pg.style.width=Math.min(t,d)/d*100+"%";
+    const pg=$("prog"); if(pg){ const len=isFinite(limit)?limit-off:d; if(len) pg.style.width=Math.max(0,Math.min(t-off,len))/len*100+"%"; }
     if(t>=limit){ srcPause(); onSrc(); return; }
   }
   raf=requestAnimationFrame(loop);
@@ -268,7 +268,9 @@ function syncVol(){
   v.style.setProperty("--v", (MUTED?0:VOL*100)+"%");
 }
 for(const ev of ["play","pause","ended","playing"]) audio.addEventListener(ev, ()=>{ if(ev==="ended"||ev==="pause") loading=false; if(SRC()&&SRC().type!=="yt") onSrc(); });
-function togglePlay(){ if(!SRC()) return; if(srcPlaying()||loading){ srcPause(); onSrc(); return; } srcPlay(Infinity); onSrc(); }
+const REVEAL=30; // segundos que tocam no final, no modo Ouvir
+const revealLim = ()=> SRC()&&SRC().type==="yt" ? REVEAL : Infinity;
+function togglePlay(){ if(!SRC()) return; if(srcPlaying()||loading){ srcPause(); onSrc(); return; } srcPlay(revealLim()); onSrc(); }
 function itunes(song){
   return new Promise(res=>{
     const cb = "it"+Date.now()+Math.floor(Math.random()*1e4), sc = document.createElement("script");
@@ -447,7 +449,7 @@ function finish(){
   save(); drawModes(); render();
   if(G.win) autoPlay();
 }
-function autoPlay(){ if(G&&G.win&&G.src&&!G.auto){ G.auto=true; srcPlay(Infinity); onSrc(); } }
+function autoPlay(){ if(G&&G.win&&G.src&&!G.auto){ G.auto=true; srcPlay(revealLim()); onSrc(); } }
 
 $("m-letra").onclick=()=>{ if(mode!=="letra"){ mode="letra"; drawModes(); resume(); } };
 $("m-ouvir").onclick=()=>{ if(mode!=="ouvir"){ mode="ouvir"; drawModes(); resume(); } };
