@@ -110,6 +110,7 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
   <div class="stats" id="stats"></div>
   <p class="small">As letras são buscadas na hora no lrclib.net. Precisa de internet. Se uma música não for encontrada, o jogo sorteia outra.</p>
 </main>
+<div id="ytw" aria-hidden="true" style="position:fixed;left:-9999px;top:0;width:200px;height:200px;overflow:hidden;opacity:0;pointer-events:none"><div id="yt"></div></div>
 <script>
 {
 const ALBUMS = [["Kiss & Tell", "Selena Gomez & the Scene", ["Kiss & Tell", "I Won't Apologize", "Falling Down", "I Promise You", "Crush", "Naturally", "I Don't Miss You at All", "More", "As a Blonde", "The Way I Loved You", "I Got U", "Stop & Erase", "Tell Me Something I Don't Know"]], ["A Year Without Rain", "Selena Gomez & the Scene", ["Round & Round", "A Year Without Rain", "Rock God", "Off the Chain", "Spotlight", "Intuition", "Ghost of You", "Summer's Not Hot", "Sick of You", "Live Like There's No Tomorrow"]], ["When the Sun Goes Down", "Selena Gomez & the Scene", ["Love You Like a Love Song", "Bang Bang Bang", "Who Says", "Hit the Lights", "Whiplash", "When the Sun Goes Down", "We Own the Night", "My Dilemma", "Outlaw", "That's More Like It", "Middle of Nowhere"]], ["Stars Dance", "Selena Gomez", ["Birthday", "Slow Down", "Stars Dance", "Like a Champion", "Come & Get It", "Forget Forever", "Save the Day", "B.E.A.T.", "Write Your Name", "Undercover", "Love Will Remember", "Lover in Me", "Nobody Does It Like You", "Music Feels Better"]], ["For You", "Selena Gomez", ["The Heart Wants What It Wants", "Bidi Bidi Bom Bom", "Do It", "Más"]], ["Revival", "Selena Gomez", ["Revival", "Kill Em with Kindness", "Hands to Myself", "Same Old Love", "Sober", "Good for You", "Camouflage", "Me & the Rhythm", "Survivors", "Body Heat", "Rise", "Me & My Girls", "Nobody", "Perfect", "Outta My Hands (Loco)", "Cologne"]], ["Rare", "Selena Gomez", ["Rare", "Dance Again", "Look at Her Now", "Lose You to Love Me", "Ring", "Vulnerable", "People You Know", "Let Me Get Me", "Crowded Room", "Kinda Crazy", "Fun", "Cut You Off", "A Sweeter Place", "Boyfriend", "Souvenir", "She", "Feel Me"]], ["Revelación", "Selena Gomez", ["De Una Vez", "Buscando Amor", "Baila Conmigo", "Dámelo To'", "Vicio", "Adiós", "Selfish Love"]], ["I Said I Love You First", "Selena Gomez", ["Call Me When You Break Up", "Bluest Flame", "Scared of Loving You", "Younger and Hotter Than Me", "Sunset Blvd", "I Said I Love You First", "How Does It Feel to Be Forgotten", "Talk", "Don't Take It Personally", "Do You Wanna Be Perfect", "Cowboy", "Don't Wanna Cry", "You Said You Were Sorry", "Ojos Tristes"]], ["Disney", "Selena Gomez", ["Magic", "Everything Is Not What It Seems", "Fly to Your Heart", "Cruella de Vil", "Trust in Me", "Shake It Up", "Winter Wonderland", ["New Classic", "Drew Seeley"], ["One and the Same", "Demi Lovato"], ["Send It On", "Disney's Friends for Change"], ["Whoa Oh! (Me vs. Everyone)", "Forever the Sickest Kids"]]], ["Singles", "Selena Gomez", ["Back to You", "Bad Liar", "Fetish", "Wolves", "Single Soon", "My Mind & Me", "Love On", "999"]], ["Feats", null, [["We Don't Talk Anymore", "Charlie Puth"], ["I Want You to Know", "Zedd"], ["Taki Taki", "DJ Snake"], ["Ice Cream", "BLACKPINK"], ["Anxiety", "Julia Michaels"], ["Trust Nobody", "Cashmere Cat"], ["Calm Down", "Rema"], ["It Ain't Me", "Kygo"]]]];
@@ -148,42 +149,102 @@ function drawModes(){
 
 let G = null, recent = [];
 const audio = new Audio();
-try{ const v=parseFloat(localStorage.getItem("gomezlyrics-vol")); if(v>=0&&v<=1) audio.volume=v; }catch(e){}
+let VOL=.8, MUTED=false;
+try{ const v=parseFloat(localStorage.getItem("gomezlyrics-vol")); if(v>=0&&v<=1) VOL=v; }catch(e){}
+audio.volume=VOL;
 const IC = {
   play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
   stop:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>',
   vol:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   mute:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4z"/><path d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
 };
-let clipT=null;
-function syncClip(){ const b=$("cplay"); if(b){ const on=!audio.paused; b.innerHTML=on?IC.stop:IC.play; b.setAttribute("aria-label", on?"Parar":`Ouvir ${fmt(clipSecs())}`); } }
-function playClip(){
-  if(!G||!G.preview) return;
-  if(!audio.paused){ audio.pause(); return; }
-  const secs=clipSecs(), total=START()+MAX-1;
-  if(audio.src!==G.preview) audio.src=G.preview;
-  audio.currentTime=0; audio.play().catch(()=>{});
-  cancelAnimationFrame(clipT);
-  const tick=()=>{ const p=$("cpos"); if(p) p.style.width=Math.min(audio.currentTime,secs)/total*100+"%";
-    if(audio.currentTime>=secs){ audio.pause(); return; } if(!audio.paused) clipT=requestAnimationFrame(tick); };
-  audio.addEventListener("playing",()=>{clipT=requestAnimationFrame(tick)},{once:true});
+
+/* ---------- YouTube (toca do início) ---------- */
+let yt=null, ytP=null, ytState=-1, ytCued=null;
+function ytReady(){
+  if(ytP) return ytP;
+  ytP = new Promise(res=>{
+    const to=setTimeout(()=>res(null),10000);
+    window.onYouTubeIframeAPIReady=()=>{
+      const p=new YT.Player("yt",{width:200,height:200,playerVars:{controls:0,disablekb:1,playsinline:1,rel:0,fs:0,iv_load_policy:3},
+        events:{onReady:()=>{clearTimeout(to);yt=p;applyVol();res(p)},onStateChange:e=>{ytState=e.data; if(e.data===0) loading=false; onSrc()},onError:()=>{ytState=-1;loading=false;ytFail()}}});
+    };
+    const sc=document.createElement("script"); sc.src="https://www.youtube.com/iframe_api"; sc.onerror=()=>{clearTimeout(to);res(null)}; document.head.appendChild(sc);
+  });
+  return ytP;
 }
-const syncPlay = ()=>{
-  syncClip();
-  const b=$("play"); if(!b) return;
-  const on=!audio.paused;
+const YT_INV=["https://inv.nadeko.net","https://invidious.nerdvpn.de","https://yewtu.be","https://invidious.f5.si","https://iv.melmac.space"];
+const YT_PIPED=["https://pipedapi.kavin.rocks","https://api.piped.private.coffee","https://pipedapi.adminforge.de"];
+const BAD=/\b(live|ao vivo|cover|karaoke|remix|sped|slowed|reverb|instrumental|acoustic|reaction|8d|nightcore|tradu|legendado|mashup|edit|loop|1 hour|hora)\b/i;
+async function getJSON(u,ms=5000){ const c=new AbortController(); const t=setTimeout(()=>c.abort(),ms); try{ const r=await fetch(u,{signal:c.signal}); return r.ok?await r.json():null; }catch(e){ return null; } finally{ clearTimeout(t); } }
+async function ytFind(song){
+  const q=`${song.f&&!/selena/i.test(song.a)?song.a+" selena gomez":song.a} ${song.t} official audio`;
+  const k=norm(song.t.replace(/\(.*?\)/g,""));
+  const pick=list=>{ const ok=list.filter(v=>v.id&&norm(v.title).includes(k)&&!BAD.test(v.title.replace(new RegExp(song.t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"),""))&&(!v.len||(v.len>60&&v.len<600)));
+    return (ok.find(v=>/audio/i.test(v.title))||ok.find(v=>/lyric/i.test(v.title))||ok[0]||{}).id; };
+  let pref=null; try{pref=localStorage.getItem("gomezlyrics-yth")}catch(e){}
+  const hosts=[...YT_INV.map(h=>["i",h]),...YT_PIPED.map(h=>["p",h])].sort((a,b)=>(b[1]===pref)-(a[1]===pref));
+  for(const [kind,h] of hosts){
+    let list=null;
+    if(kind==="i"){ const d=await getJSON(`${h}/api/v1/search?q=${encodeURIComponent(q)}&type=video`); if(Array.isArray(d)) list=d.map(v=>({id:v.videoId,title:v.title||"",len:v.lengthSeconds})); }
+    else { const d=await getJSON(`${h}/search?q=${encodeURIComponent(q)}&filter=videos`); if(d&&Array.isArray(d.items)) list=d.items.map(v=>({id:(v.url||"").split("v=")[1],title:v.title||"",len:v.duration})); }
+    if(list){ try{localStorage.setItem("gomezlyrics-yth",h)}catch(e){} return pick(list)||null; }
+  }
+  return null;
+}
+
+/* ---------- fonte atual (YouTube ou prévia do iTunes) ---------- */
+let limit=Infinity, raf=null;
+const SRC = ()=> G&&G.src;
+function srcPlaying(){ const s=SRC(); if(!s) return false; return s.type==="yt" ? (ytState===1||ytState===3) : !audio.paused; }
+function srcTime(){ const s=SRC(); return !s?0 : s.type==="yt" ? (yt?yt.getCurrentTime()||0:0) : audio.currentTime; }
+function srcDur(){ const s=SRC(); return !s?0 : s.type==="yt" ? (yt?yt.getDuration()||0:0) : (audio.duration||30); }
+function srcPause(){ loading=false; audio.pause(); if(yt&&ytState!==-1&&ytState!==5) try{yt.pauseVideo()}catch(e){} cancelAnimationFrame(raf); }
+function srcPlay(lim){
+  const s=SRC(); if(!s) return;
+  limit=lim; loading=true;
+  if(s.type==="yt"){ if(!yt) return; if(ytCued!==s.id){ yt.loadVideoById({videoId:s.id,startSeconds:0}); ytCued=s.id; } else { yt.seekTo(0,true); yt.playVideo(); } }
+  else { if(audio.src!==s.url) audio.src=s.url; audio.currentTime=0; audio.play().catch(()=>{}); }
+  cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);
+}
+function cue(){ const s=SRC(); if(s&&s.type==="yt"&&yt&&ytCued!==s.id){ yt.cueVideoById({videoId:s.id,startSeconds:0}); ytCued=s.id; } }
+let loading=false;
+function loop(){
+  const on=srcPlaying(), real = SRC()&&(SRC().type==="yt" ? ytState===1 : !audio.paused&&audio.readyState>2);
+  if(real) loading=false;
+  if(!on && !loading){ raf=null; return; }
+  if(real){
+    const t=srcTime(), d=srcDur();
+    const cp=$("cpos"); if(cp&&isFinite(limit)) cp.style.width=Math.min(t,limit)/(START()+MAX-1)*100+"%";
+    const pg=$("prog"); if(pg&&d) pg.style.width=Math.min(t,d)/d*100+"%";
+    if(t>=limit){ srcPause(); onSrc(); return; }
+  }
+  raf=requestAnimationFrame(loop);
+}
+function onSrc(){ syncClip(); syncPlay(); }
+function ytFail(){
+  const g=G; if(!g||!g.src||g.src.type!=="yt") return; onSrc();
+  itunes(g.song).then(u=>{ if(G!==g) return; if(u){ g.src={type:"html",url:u}; g.mid=true; } else { g.preview=false; g.src=null; } render(); });
+}
+function applyVol(){ audio.volume=VOL; audio.muted=MUTED; if(yt){ try{ yt.setVolume(Math.round(VOL*100)); MUTED?yt.mute():yt.unMute(); }catch(e){} } }
+function stopAudio(){ srcPause(); limit=Infinity; }
+
+function syncClip(){ const b=$("cplay"); if(b){ const on=srcPlaying()||loading; b.innerHTML=on?IC.stop:IC.play; b.setAttribute("aria-label", on?"Parar":`Ouvir ${fmt(clipSecs())}`); } }
+function playClip(){ if(!SRC()) return; if(srcPlaying()||loading){ srcPause(); onSrc(); return; } srcPlay(clipSecs()); onSrc(); }
+function syncPlay(){
+  const b=$("play"); if(!b||!SRC()) return;
+  const on=srcPlaying()||loading;
   b.innerHTML = on?IC.stop:IC.play; b.setAttribute("aria-label", on?"Parar de ouvir":"Ouvir a música");
-  $("ptxt").textContent = on?"Tocando a prévia":"Ouvir a prévia";
-  if(!on && audio.ended) $("prog").style.width="0";
-};
-const syncVol = ()=>{
+  $("ptxt").textContent = on?"Tocando":(SRC().type==="yt"?"Ouvir a música":"Ouvir a prévia");
+}
+function syncVol(){
   const m=$("mute"), v=$("vol"); if(!m) return;
-  const off = audio.muted || audio.volume===0;
+  const off = MUTED || VOL===0;
   m.innerHTML = off?IC.mute:IC.vol; m.setAttribute("aria-label", off?"Ligar o som":"Tirar o som");
-  v.style.setProperty("--v", (audio.muted?0:audio.volume*100)+"%");
-};
-for(const ev of ["play","pause","ended"]) audio.addEventListener(ev, syncPlay);
-audio.addEventListener("timeupdate", ()=>{ const g=$("prog"); if(g&&audio.duration) g.style.width=(audio.currentTime/audio.duration*100)+"%"; });
+  v.style.setProperty("--v", (MUTED?0:VOL*100)+"%");
+}
+for(const ev of ["play","pause","ended","playing"]) audio.addEventListener(ev, ()=>{ if(ev==="ended"||ev==="pause") loading=false; if(SRC()&&SRC().type!=="yt") onSrc(); });
+function togglePlay(){ if(!SRC()) return; if(srcPlaying()||loading){ srcPause(); onSrc(); return; } srcPlay(Infinity); onSrc(); }
 function itunes(song){
   return new Promise(res=>{
     const cb = "it"+Date.now()+Math.floor(Math.random()*1e4), sc = document.createElement("script");
@@ -198,14 +259,7 @@ function itunes(song){
     document.body.appendChild(sc);
   });
 }
-function stopAudio(){ audio.pause(); cancelAnimationFrame(clipT); }
-function togglePlay(){
-  if(!G||!G.preview) return;
-  if(!audio.paused){ audio.pause(); return; }
-  if(audio.src!==G.preview) audio.src=G.preview;
-  audio.currentTime=0; audio.play().catch(()=>{});
-}
-function loadPreview(){ const g=G; g.preview=undefined; itunes(g.song).then(u=>{ if(G===g){ g.preview=u; if(g.done) render(); } }); }
+function loadPreview(){ const g=G; g.preview=undefined; itunes(g.song).then(u=>{ if(G===g){ g.preview=u; if(u) g.src={type:"html",url:u}; if(g.done) render(); } }); }
 
 async function fetchLyrics(song){
   const tries = [
@@ -249,8 +303,11 @@ async function newGame(manual){
   if(mode==="ouvir"){
     for(let n=0;n<10;n++){
       const song = pickSong();
+      $("game").innerHTML = `<p>Procurando a música…</p>`;
+      const [p, id] = await Promise.all([ytReady(), ytFind(song)]); if(my!==gameId) return;
+      if(p && id){ G = {song, src:{type:"yt",id}, preview:true, audioMode:true, shown:1, wrong:[], done:false}; cue(); return render(); }
       const u = await itunes(song); if(my!==gameId) return;
-      if(u){ G = {song, preview:u, audioMode:true, shown:1, wrong:[], done:false}; return render(); }
+      if(u){ G = {song, src:{type:"html",url:u}, preview:true, mid:true, audioMode:true, shown:1, wrong:[], done:false}; return render(); }
     }
     $("game").innerHTML = `<p class="err">Não consegui buscar o áudio (sem internet ou o iTunes não respondeu).</p><div class="row"><button id="retry">Tentar de novo</button></div>`;
     $("retry").onclick=()=>newGame(); return;
@@ -271,8 +328,8 @@ async function newGame(manual){
 function bindPlay(){
   const pb=$("play"), vol=$("vol"); if(!pb) return;
   pb.onclick=togglePlay; syncPlay(); syncVol();
-  vol.oninput=()=>{ audio.volume=+vol.value; audio.muted=false; syncVol(); try{localStorage.setItem("gomezlyrics-vol",vol.value)}catch(e){} };
-  $("mute").onclick=()=>{ if(audio.volume===0){ audio.volume=.6; vol.value=.6; audio.muted=false; } else audio.muted=!audio.muted; syncVol(); };
+  vol.oninput=()=>{ VOL=+vol.value; MUTED=false; applyVol(); syncVol(); try{localStorage.setItem("gomezlyrics-vol",vol.value)}catch(e){} };
+  $("mute").onclick=()=>{ if(VOL===0){ VOL=.6; vol.value=.6; MUTED=false; } else MUTED=!MUTED; applyVol(); syncVol(); };
 }
 function render(){
   const {lines,shown,wrong,done,song,win} = G;
@@ -281,7 +338,7 @@ function render(){
     const total=START()+MAX-1, secs=clipSecs();
     top = done ? "" : `<div class="clip"><button type="button" class="pp" id="cplay"></button>
       <div class="cbar"><i class="un" style="width:${secs/total*100}%"></i><i class="pos" id="cpos"></i>${Array.from({length:MAX-1},(_,i)=>`<i class="tick" style="left:${(START()+i)/total*100}%"></i>`).join("")}</div>
-      <p class="csec">Você pode ouvir <b>${fmt(secs)}</b></p></div>`;
+      <p class="csec">Você pode ouvir <b>${fmt(secs)}</b></p>${G.mid?`<p class="small" style="margin:0">Não deu pra tocar essa do YouTube, então o trecho é do meio da música (prévia do iTunes).</p>`:""}</div>`;
   } else {
     const vis = done ? lines.length : shown;
     top = `<ul class="lines">${lines.map((l,i)=> i<vis ? `<li class="${i===vis-1&&!done?"new":""}">${esc(l)}</li>` : `<li class="hid" aria-label="linha ${i+1} escondida"></li>`).join("")}</ul>`;
@@ -290,7 +347,7 @@ function render(){
   ${top}
   <div class="dots">${Array.from({length:MAX},(_,i)=>`<span class="${i<wrong.length?"x":(win&&i===wrong.length?"y":"")}">${i<wrong.length?XI:""}</span>`).join("")}</div>
   ${done ? `<p class="msg">${win?`Acertou em ${wrong.length+1} ${wrong.length?"tentativas":"tentativa"}`:"Não foi dessa vez"}<b>${esc(song.t)}</b><span>${esc(song.a)}${song.al&&song.al!=="Singles"&&song.al!=="Feat"?` · ${esc(song.al)}`:""}</span></p>
-     <div class="row"><button id="again">Próxima música</button></div>${G.preview?`<div class="player"><button type="button" class="pp" id="play"></button><div class="pinfo"><span id="ptxt"></span><div class="bar"><i id="prog"></i></div></div><button type="button" class="ic" id="mute"></button><input type="range" id="vol" min="0" max="1" step="0.05" value="${audio.volume}" aria-label="Volume"></div>`:G.preview===undefined?`<p class="small">🎧 procurando o áudio…</p>`:`<p class="small">🎧 sem áudio pra essa música</p>`}`
+     <div class="row"><button id="again">Próxima música</button></div>${G.preview?`<div class="player"><button type="button" class="pp" id="play"></button><div class="pinfo"><span id="ptxt"></span><div class="bar"><i id="prog"></i></div></div><button type="button" class="ic" id="mute"></button><input type="range" id="vol" min="0" max="1" step="0.05" value="${VOL}" aria-label="Volume"></div>`:G.preview===undefined?`<p class="small">🎧 procurando o áudio…</p>`:`<p class="small">🎧 sem áudio pra essa música</p>`}`
   : `<form id="f" autocomplete="off"><input id="g" placeholder="Qual é a música?" aria-label="Seu palpite"><button>Chutar</button><button type="button" class="ghost" id="skip">${G.audioMode?"Pular (+1s)":"Pular"}</button></form><p class="note" id="note" role="status"></p><ul class="sug" id="sug"></ul>`}
   <ul class="hist">${wrong.map(w=>`<li>${XI}${esc(w)}</li>`).join("")}</ul>`;
   bindPlay();
