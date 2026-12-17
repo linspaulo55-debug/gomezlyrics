@@ -30,9 +30,11 @@ h1 i{color:var(--glow)}
 @keyframes in{from{opacity:0;filter:blur(4px)}}
 @media(prefers-reduced-motion:reduce){.lines li{animation:none}}
 .dots{display:flex;justify-content:center;gap:10px;margin:22px 0 22px}
-.dots span{width:9px;height:9px;border-radius:50%;border:1px solid var(--mute)}
-.dots .x{background:var(--acc);border-color:var(--acc)}
-.dots .y{background:var(--glow);border-color:var(--glow);box-shadow:0 0 12px var(--glow)}
+.dots span{width:16px;height:16px;display:grid;place-items:center}
+.dots span::before{content:"";width:9px;height:9px;border-radius:50%;border:1px solid var(--mute)}
+.dots .x::before{display:none}
+.dots svg{width:16px;height:16px;stroke:var(--acc);stroke-width:2.6;stroke-linecap:round;fill:none}
+.dots .y::before{background:var(--glow);border-color:var(--glow);box-shadow:0 0 12px var(--glow)}
 form{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
 input{flex:1 1 240px;font:16px Figtree,sans-serif;padding:12px 4px;border:0;border-bottom:1px solid var(--dim);background:transparent;color:var(--ink);min-height:46px;text-align:center}
 input::placeholder{color:var(--dim)}
@@ -47,7 +49,9 @@ button:focus-visible,textarea:focus-visible,.player input:focus-visible{outline:
 .sug li{padding:10px 14px;border-radius:10px;cursor:pointer}
 .sug li:hover,.sug li.on{background:var(--line)}
 .hist{list-style:none;padding:0;margin:18px 0 0;font-size:14px;color:var(--dim);display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px}
-.hist li{text-decoration:line-through}
+.hist li{display:flex;align-items:center;gap:5px}
+.hist svg{width:11px;height:11px;stroke:var(--acc);stroke-width:3;stroke-linecap:round;fill:none;flex:none}
+.note{min-height:20px;margin:10px 0 0;font-size:14px;color:var(--glow)}
 .msg{margin:4px 0 0;font:500 26px/1.25 "Cormorant Garamond",serif;color:var(--mute)}
 .msg b{display:block;margin:6px 0 2px;font:italic 500 40px/1.05 "Cormorant Garamond",serif;color:var(--ink)}
 .msg span{font-size:18px}
@@ -94,6 +98,8 @@ const FT = new Set(FEATS.map(f=>f[0]));
 const SONGS = [...SCENE.map(t=>({t,a:"Selena Gomez & the Scene"})),...SOLO.filter(t=>!FT.has(t)).map(t=>({t,a:"Selena Gomez"})),...FEATS.map(([t,a])=>({t,a,f:1}))];
 const okArtist = (song,name) => /selena gomez/i.test(name) || norm(name).includes(norm(song.a).slice(0,5));
 const MAX = 5;
+const TITLES = [...new Set(SONGS.map(s=>s.t))];
+const XI = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9"/></svg>';
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]/g,"");
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = id => document.getElementById(id);
@@ -208,15 +214,16 @@ function render(){
   const vis = done ? lines.length : shown;
   $("game").innerHTML = `
   <ul class="lines">${lines.map((l,i)=> i<vis ? `<li class="${i===vis-1&&!done?"new":""}">${esc(l)}</li>` : `<li class="hid" aria-label="linha ${i+1} escondida"></li>`).join("")}</ul>
-  <div class="dots">${Array.from({length:MAX},(_,i)=>`<span class="${i<wrong.length?"x":(win&&i===wrong.length?"y":"")}"></span>`).join("")}</div>
+  <div class="dots">${Array.from({length:MAX},(_,i)=>`<span class="${i<wrong.length?"x":(win&&i===wrong.length?"y":"")}">${i<wrong.length?XI:""}</span>`).join("")}</div>
   ${done ? `<p class="msg">${win?`Acertou em ${wrong.length+1} ${wrong.length?"tentativas":"tentativa"}`:"Não foi dessa vez"}<b>${esc(song.t)}</b><span>${esc(song.a)}</span></p>
      <div class="row"><button id="again">Próxima música</button></div>${G.preview?`<div class="player"><button type="button" class="pp" id="play"></button><div class="pinfo"><span id="ptxt"></span><div class="bar"><i id="prog"></i></div></div><button type="button" class="ic" id="mute"></button><input type="range" id="vol" min="0" max="1" step="0.05" value="${audio.volume}" aria-label="Volume"></div>`:G.preview===undefined?`<p class="small">🎧 procurando o áudio…</p>`:`<p class="small">🎧 sem áudio pra essa música</p>`}`
-  : `<form id="f" autocomplete="off"><input id="g" placeholder="Qual é a música?" aria-label="Seu palpite"><button>Chutar</button><button type="button" class="ghost" id="skip">Pular</button></form><ul class="sug" id="sug"></ul>`}
-  <ul class="hist">${wrong.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`;
+  : `<form id="f" autocomplete="off"><input id="g" placeholder="Qual é a música?" aria-label="Seu palpite"><button>Chutar</button><button type="button" class="ghost" id="skip">Pular</button></form><p class="note" id="note" role="status"></p><ul class="sug" id="sug"></ul>`}
+  <ul class="hist">${wrong.map(w=>`<li>${XI}${esc(w)}</li>`).join("")}</ul>`;
   bindPlay();
   if(done){ $("again").onclick=()=>newGame(); $("again").focus(); return; }
   const g=$("g"), sug=$("sug"); let sel=-1, opts=[];
-  const show=()=>{const q=norm(g.value); opts = q ? SONGS.map(s=>s.t).filter((t,i,a)=>a.indexOf(t)===i && norm(t).includes(q)).slice(0,6) : []; sel=-1; paint();};
+  const tried=new Set(wrong.map(norm));
+  const show=()=>{$("note").textContent=""; const q=norm(g.value); opts = q ? TITLES.filter(t=>norm(t).includes(q)&&!tried.has(norm(t))).slice(0,6) : []; sel=-1; paint();};
   const paint=()=>{sug.innerHTML=opts.map((t,i)=>`<li class="${i===sel?"on":""}" data-i="${i}">${esc(t)}</li>`).join("")};
   g.oninput=show;
   g.onkeydown=e=>{ if(!opts.length) return;
@@ -224,8 +231,12 @@ function render(){
     else if(e.key==="ArrowUp"){sel=(sel-1+opts.length)%opts.length;paint();e.preventDefault()}
     else if(e.key==="Enter"&&sel>=0){g.value=opts[sel];opts=[];paint();e.preventDefault()} };
   sug.onclick=e=>{const li=e.target.closest("li"); if(li){g.value=opts[+li.dataset.i]; opts=[]; paint(); g.focus();}};
-  $("f").onsubmit=e=>{e.preventDefault(); const v=g.value.trim(); if(v) guess(v);};
-  $("skip").onclick=()=>guess("(pulou)");
+  $("f").onsubmit=e=>{e.preventDefault(); const v=g.value.trim(); if(!v) return;
+    const t = TITLES.find(t=>norm(t)===norm(v)) || (opts.length===1?opts[0]:null);
+    if(!t){ $("note").textContent="Escolhe uma música da lista."; return; }
+    if(tried.has(norm(t))){ $("note").textContent="Você já chutou essa."; g.select(); return; }
+    guess(t);};
+  $("skip").onclick=()=>guess("Pulou");
   g.focus();
 }
 
