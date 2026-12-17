@@ -178,8 +178,12 @@ textarea{width:100%;min-height:160px;font:15px Figtree,sans-serif;padding:12px;b
 .sheet{position:relative;margin:24px 4px 24px;padding:30px 26px 22px;border-radius:3px;color:#2b1f18;transform:rotate(-.35deg);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .32 0'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .09' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .25 0 0 0 .13 0'/%3E%3C/filter%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='4' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .5 0 0 0 0 .34 0 0 -.9 0 .22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23m%29'/%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3Crect width='100%25' height='100%25' filter='url%28%23g%29'/%3E%3C/svg%3E"),radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(150,112,64,.2)),linear-gradient(180deg,#fcf8ef,#f4ecdc);
   box-shadow:inset 0 0 0 1px rgba(120,90,60,.12),0 2px 3px rgba(0,0,0,.35),0 14px 28px rgba(0,0,0,.45)}
-.clipb{position:absolute;top:-15px;left:50%;width:96px;height:28px;margin-left:-48px;border-radius:7px 7px 4px 4px;background:linear-gradient(180deg,#f0d49c,#c99c57 45%,#8f6630);box-shadow:inset 0 1px 0 rgba(255,250,235,.6),0 3px 6px rgba(0,0,0,.45)}
+.clipb{cursor:pointer;z-index:2;transform-origin:50% 0;-webkit-tap-highlight-color:transparent;position:absolute;top:-15px;left:50%;width:96px;height:28px;margin-left:-48px;border-radius:7px 7px 4px 4px;background:linear-gradient(180deg,#f0d49c,#c99c57 45%,#8f6630);box-shadow:inset 0 1px 0 rgba(255,250,235,.6),0 3px 6px rgba(0,0,0,.45)}
 .clipb::after{content:"";position:absolute;left:50%;top:6px;width:30px;height:8px;margin-left:-15px;border-radius:4px;background:rgba(70,45,20,.55);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.clipb.snap{animation:snap .42s cubic-bezier(.3,.7,.4,1)}
+@keyframes snap{0%{transform:none}18%{transform:translateY(3px) scale(1.04,.86)}40%{transform:translateY(-2px) scale(.98,1.06)}62%{transform:translateY(1px)}100%{transform:none}}
+.sheet.jig{animation:jig .5s cubic-bezier(.3,.7,.4,1)}
+@keyframes jig{0%{transform:rotate(-.35deg)}20%{transform:rotate(-.35deg) translateY(2px)}45%{transform:rotate(.15deg) translateY(-1px)}70%{transform:rotate(-.5deg)}100%{transform:rotate(-.35deg)}}
 .card.ly .lines{margin:0;color:#2a2233;font:400 24px/1.5 "Nothing You Could Do",cursive;letter-spacing:.01em}
 .card.ly .lines li{padding:8px 4px}
 .card.ly .lines li.hid{border-bottom:1px solid rgba(90,62,44,.2)}
@@ -533,7 +537,11 @@ function titleRe(title, accentless){
   if(!toks.length) return null;
   return new RegExp("(^|[^\\p{L}\\p{N}])(" + toks.join("[^\\p{L}\\p{N}]+") + ")(?=$|[^\\p{L}\\p{N}])","giu");
 }
+// algumas letras vêm com letras "disfarçadas" (cirílico/grego iguais às latinas): volta pro normal
+const HG={"а":"a","е":"e","о":"o","р":"p","с":"c","у":"y","х":"x","і":"i","ј":"j","ѕ":"s","ԁ":"d","һ":"h","ӏ":"l","ԛ":"q","ԝ":"w","м":"m","т":"t","п":"n","к":"k","г":"r","ё":"ë","А":"A","В":"B","Е":"E","К":"K","М":"M","Н":"H","О":"O","Р":"P","С":"C","Т":"T","Х":"X","І":"I","Ј":"J","Ѕ":"S","Ү":"Y","ο":"o","α":"a","ν":"v","ι":"i","Ο":"O","Α":"A","Β":"B","Ε":"E","Ζ":"Z","Η":"H","Ι":"I","Κ":"K","Μ":"M","Ν":"N","Ρ":"P","Τ":"T","Υ":"Y","Χ":"X"};
+const unHG = t => t.normalize("NFKC").replace(/[\u0370-\u03ff\u0400-\u052f]/g, c=> HG[c]||c).replace(/[\u200b-\u200d\u2060\ufeff]/g,"");
 function pickLines(text, title, rnd=Math.random){
+  text = unHG(text);
   const all = text.split(/\r?\n/).map(l=>l.replace(/\[.*?\]/g,"").trim()).filter(l=>l.length>3);
   const lines = []; for(const l of all) if(lines[lines.length-1]!==l) lines.push(l);
   if(lines.length < MAX) return null;
@@ -636,17 +644,39 @@ document.addEventListener("click",e=>{ const k=e.target.closest("#knob"); if(!k)
   KN++; k.style.transform=`rotate(${KN*90}deg)`; knobSound(); try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
   k.parentNode.querySelectorAll(".spd b").forEach((b,i)=>b.classList.toggle("on",i===KN%2)); });
 // agulha: dá uma balançadinha e faz um "tic" metálico com um chiado de vinil
+function actx(){ KCTX=KCTX||new (window.AudioContext||window.webkitAudioContext)(); if(KCTX.state==="suspended") KCTX.resume(); return KCTX; }
+function noiseBuf(c,sec,shape){ const n=c.sampleRate*sec|0, b=c.createBuffer(1,n,c.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=shape(i/n); return b; }
 function armSound(){ try{
-  KCTX=KCTX||new (window.AudioContext||window.webkitAudioContext)(); const c=KCTX; if(c.state==="suspended") c.resume();
-  const t0=c.currentTime, out=c.createGain(); out.gain.value=.5; out.connect(c.destination);
-  const n=c.sampleRate*.35|0, nb=c.createBuffer(1,n,c.sampleRate), d=nb.getChannelData(0);
-  for(let i=0;i<n;i++){ const pop=Math.random()<.004?(Math.random()*2-1)*.9:0; d[i]=((Math.random()*2-1)*.18+pop)*Math.pow(1-i/n,2.5); }
-  const s=c.createBufferSource(); s.buffer=nb; const f=c.createBiquadFilter(); f.type="bandpass"; f.frequency.value=1800; f.Q.value=.7;
-  s.connect(f); f.connect(out); s.start(t0);
-  [[2350,.35],[3520,.18]].forEach(([fr,v])=>{ const o=c.createOscillator(), g=c.createGain(); o.frequency.value=fr;
-    g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(v,t0+.004); g.gain.exponentialRampToValueAtTime(.0001,t0+.28);
-    o.connect(g); g.connect(out); o.start(t0); o.stop(t0+.3); });
+  const c=actx(), t0=c.currentTime, out=c.createGain(); out.gain.value=.9;
+  const warm=c.createBiquadFilter(); warm.type="lowpass"; warm.frequency.value=2400; warm.Q.value=.5; warm.connect(out); out.connect(c.destination);
+  // apoio macio da agulha: um "tump" abafado
+  const o=c.createOscillator(), og=c.createGain(); o.type="sine";
+  o.frequency.setValueAtTime(150,t0); o.frequency.exponentialRampToValueAtTime(55,t0+.12);
+  og.gain.setValueAtTime(.0001,t0); og.gain.exponentialRampToValueAtTime(.55,t0+.006); og.gain.exponentialRampToValueAtTime(.0001,t0+.16);
+  o.connect(og); og.connect(warm); o.start(t0); o.stop(t0+.2);
+  // toque de feltro: sopro curtinho
+  const th=c.createBufferSource(); th.buffer=noiseBuf(c,.05,x=>(Math.random()*2-1)*Math.pow(1-x,4)*.35); th.connect(warm); th.start(t0);
+  // chiadinho de vinil com estalinhos suaves que some devagar
+  const cr=c.createBufferSource(); cr.buffer=noiseBuf(c,.9,x=>{ const env=Math.min(1,x*12)*Math.pow(1-x,1.6); const pop=Math.random()<.0016?(Math.random()<.5?-1:1)*(.25+Math.random()*.35):0; return ((Math.random()*2-1)*.035+pop)*env; });
+  const hp=c.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=500; cr.connect(hp); hp.connect(warm); cr.start(t0+.03);
 }catch(e){} }
+function clipSound(){ try{
+  const c=actx(), t0=c.currentTime, out=c.createGain(); out.gain.value=.8; out.connect(c.destination);
+  // mola do prendedor: "tlec" metálico abafado + "toc" no papel
+  [[0,3100,.7],[.085,2300,.45]].forEach(([dt,f,v])=>{
+    const s=c.createBufferSource(); s.buffer=noiseBuf(c,.03,x=>(Math.random()*2-1)*Math.pow(1-x,8));
+    const bp=c.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=f; bp.Q.value=6;
+    const g=c.createGain(); g.gain.value=v; s.connect(bp); bp.connect(g); g.connect(out); s.start(t0+dt);
+    const o=c.createOscillator(), og=c.createGain(); o.frequency.value=f*1.42; o.type="sine";
+    og.gain.setValueAtTime(.0001,t0+dt); og.gain.exponentialRampToValueAtTime(v*.12,t0+dt+.002); og.gain.exponentialRampToValueAtTime(.0001,t0+dt+.09);
+    o.connect(og); og.connect(out); o.start(t0+dt); o.stop(t0+dt+.1); });
+  const o=c.createOscillator(), og=c.createGain(); o.frequency.setValueAtTime(210,t0+.085); o.frequency.exponentialRampToValueAtTime(90,t0+.16);
+  og.gain.setValueAtTime(.0001,t0+.085); og.gain.exponentialRampToValueAtTime(.4,t0+.09); og.gain.exponentialRampToValueAtTime(.0001,t0+.18);
+  o.connect(og); og.connect(out); o.start(t0+.08); o.stop(t0+.2);
+}catch(e){} }
+document.addEventListener("click",e=>{ const k=e.target.closest&&e.target.closest(".clipb"); if(!k) return;
+  const sh=k.parentNode; k.classList.remove("snap"); sh.classList.remove("jig"); void k.offsetWidth; k.classList.add("snap"); sh.classList.add("jig"); clipSound();
+  try{navigator.vibrate&&navigator.vibrate([6,60,6])}catch(_){} });
 document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("#arm"); if(!a) return;
   a.classList.remove("nudge"); void a.getBoundingClientRect(); a.classList.add("nudge"); armSound();
   try{navigator.vibrate&&navigator.vibrate(8)}catch(_){} });
