@@ -5,5 +5,7 @@
   "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*", "/stats", "/stats/"] },
   // e-mail de destino: segredo DEST no painel (Settings → Variables and Secrets)
   "send_email": [{ "name": "MAIL" }],
+  // contador anônimo de partidas (página /stats; senha no segredo STATS_KEY)
+  "d1_databases": [{ "binding": "DB", "database_name": "gomezlyrics-stats", "database_id": "0744dbbb-acc8-4226-a3f9-c7b670a01282" }],
   "keep_vars": true
 }
