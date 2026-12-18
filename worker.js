@@ -113,15 +113,16 @@ const STATS_HTML = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8
 <style>body{margin:0;background:#0d0a09;color:#f3e6d6;font:15px/1.5 system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:28px 16px 60px}h1{font:500 30px Georgia,serif;margin:0 0 4px}h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#c9a27e;margin:34px 0 10px}
 .big{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.big div{background:#1a1311;border:1px solid #2f231d;border-radius:14px;padding:14px;text-align:center}.big b{display:block;font-size:30px}.big span{color:#a8917e;font-size:13px}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid #2a201b;text-align:left}th{color:#a8917e;font-weight:600}td.m{white-space:nowrap}td.n{text-align:right;font-variant-numeric:tabular-nums}.m{color:#a8917e}
-form{display:flex;gap:8px;margin-top:20px}input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid #3a2b23;background:#1a1311;color:inherit;font:inherit}button{padding:10px 16px;border:0;border-radius:10px;background:#d4252f;color:#fff;font:600 15px system-ui;cursor:pointer}.err{color:#f07a7a}</style></head>
-<body><main><h1>Gomez Lyrics</h1><p class="m">Estatísticas anônimas das partidas</p><div id="out"><form id="f"><input id="k" type="password" placeholder="Senha" autocomplete="current-password"><button>Ver</button></form><p class="err" id="e"></p></div></main>
+th.n{text-align:right}
+#f{position:fixed;inset:0;display:grid;place-items:center;margin:0}#k{width:min(260px,70vw);padding:12px 16px;border-radius:12px;border:1px solid #3a2b23;background:#1a1311;color:inherit;font:16px system-ui;text-align:center;letter-spacing:.2em;outline:none;transition:border-color .2s}#k:focus{border-color:#c9a27e}#k.bad{border-color:#f07a7a;animation:sh .35s}@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}#app[hidden]{display:none}</style></head>
+<body><form id="f"><input id="k" type="password" aria-label="Senha" autocomplete="current-password" autofocus></form><main id="app" hidden><h1>Gomez Lyrics</h1><p class="m">Estatísticas anônimas das partidas</p><div id="out"></div></main>
 <script>
 const NM={lyrics:"Lyricdle",listen:"Heardle","listen-hard":"Heardle (hard)",clip:"Clipdle",dle:"Gomezdle"};
 const ds=d=>new Date(d*864e5).toLocaleDateString("pt-BR",{day:"2-digit",month:"short",timeZone:"UTC"});
 const pct=(a,b)=>b?Math.round(a/b*100)+"%":"–";
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function go(k){const r=await fetch("/api/stats",{headers:{"x-key":k}});const d=await r.json().catch(()=>({}));
- if(!d.ok){document.getElementById("e").textContent=d.error==="db"?"O banco ainda não está ligado.":"Senha errada.";return false;}
+ if(!d.ok){const k=document.getElementById("k");k.classList.remove("bad");void k.offsetWidth;k.classList.add("bad");k.select();sessionStorage.removeItem("k");return false;}
  sessionStorage.setItem("k",k);const t=d.tot||{};
  const td=d.days.find(x=>x.day===d.today)||{};
  let h='<div class="big"><div><b>'+(t.people||0)+'</b><span>pessoas no total</span></div><div><b>'+(t.players||0)+'</b><span>pessoas que jogaram</span></div><div><b>'+(t.plays||0)+'</b><span>partidas no total</span></div></div>';
@@ -134,7 +135,7 @@ async function go(k){const r=await fetch("/api/stats",{headers:{"x-key":k}});con
  if(d.hard.length) h+='<h2>Músicas mais difíceis</h2><table><tr><th>Música</th><th class="n">Partidas</th><th class="n">Acertos</th></tr>'+d.hard.map(x=>'<tr><td>'+esc(x.song)+'</td><td class="n">'+x.n+'</td><td class="n">'+pct(x.wins,x.n)+'</td></tr>').join("")+'</table>';
  const LN={en:"Inglês",es:"Espanhol",pt:"Português"};
  h+='<h2>Idiomas</h2><table>'+d.langs.map(x=>'<tr><td>'+(LN[x.lang]||esc(x.lang)||"–")+'</td><td class="n">'+x.people+' pessoas</td></tr>').join("")+'</table>';
- document.getElementById("out").innerHTML=h;return true;}
+ document.getElementById("out").innerHTML=h;document.getElementById("f").remove();document.getElementById("app").hidden=false;return true;}
 document.getElementById("f").onsubmit=e=>{e.preventDefault();go(document.getElementById("k").value);};
 const s=sessionStorage.getItem("k");if(s)go(s);
 </script></body></html>`;
